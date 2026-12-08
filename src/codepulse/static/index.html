@@ -134,7 +134,7 @@
     }
 
     /* Command Search */
-    .search-center { position: relative; flex: 1; max-width: 440px; }
+    .search-center { position: relative; flex: 1; max-width: 300px; min-width: 170px; }
     .search-box {
       display: flex; align-items: center; gap: 8px;
       background: var(--surface-subtle);
@@ -179,12 +179,13 @@
     .hit-score { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--emerald); flex-shrink: 0; }
     .hit-desc { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .store-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 11px; border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 9px; border-radius: 8px;
       background: var(--surface-subtle); border: 1px solid var(--border);
-      font-family: var(--mono); font-size: 11px; color: var(--text-secondary);
+      font-family: var(--mono); font-size: 10.5px; color: var(--text-secondary);
+      white-space: nowrap;
     }
     .live-dot {
       width: 7px; height: 7px; border-radius: 50%;
@@ -416,8 +417,8 @@
     .roi-col.good { border-color: rgba(5, 150, 105, 0.35); }
     .roi-col.bad { border-color: rgba(225, 29, 72, 0.28); }
     .roi-col-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
-    .roi-metric { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); }
-    .roi-metric strong { font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+    .roi-metric { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+    .roi-metric strong { font-family: var(--mono); font-size: 11px; color: var(--text); }
 
     .hero-card {
       background: var(--surface-subtle); border: 1px solid var(--border);
@@ -560,28 +561,29 @@
     .race-pane.blind { border-color: rgba(225, 29, 72, 0.35); }
     .race-pane.relate { border-color: rgba(5, 150, 105, 0.45); }
     .race-pane-bar {
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-subtle);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
-      flex-wrap: wrap;
     }
     .race-pane-title {
-      font-size: 12.5px; font-weight: 700;
-      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+      white-space: nowrap;
     }
     .race-pane-stats {
-      display: flex; align-items: center; gap: 10px;
-      font-family: var(--mono); font-size: 11px;
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 10.5px;
+      flex-shrink: 0;
     }
     .race-chip {
-      padding: 2px 8px; border-radius: 6px;
+      padding: 2px 7px; border-radius: 6px;
       background: var(--surface); border: 1px solid var(--border);
-      font-weight: 600;
+      font-weight: 600; white-space: nowrap;
     }
     .race-chip.bad { color: var(--rose); background: var(--rose-soft); border-color: rgba(225,29,72,0.28); }
     .race-chip.good { color: var(--emerald); background: var(--emerald-soft); border-color: rgba(5,150,105,0.28); }
@@ -638,6 +640,11 @@
     </div>
 
     <div class="header-right">
+      <select id="project-select" class="btn" style="padding:5px 9px;font-weight:600;max-width:170px;" title="Switch indexed codebase">
+        <option value="self">Repo: CodePulse (Self)</option>
+        <option value="fintech">Repo: Fintech Payments</option>
+        <option value="custom">+ GitHub URL / Path...</option>
+      </select>
       <button class="btn" id="btn-split-race" style="border-color:rgba(37,99,235,0.35);color:var(--accent);">⚡ Parallel Race</button>
       <button class="btn demo-play" id="btn-guided-demo">
         <span id="demo-play-icon">▶</span>
@@ -696,16 +703,16 @@
         <div class="race-pane blind">
           <div class="race-pane-bar">
             <div class="race-pane-title" style="color:var(--rose)">
-              🙈 WITHOUT CODEPULSE <span class="muted" style="font-weight:500;">(Blind Agent: brute-force sequential file scan)</span>
+              🙈 WITHOUT CODEPULSE <span class="muted" style="font-weight:500;">(Blind Grep)</span>
             </div>
             <div class="race-pane-stats">
               <span class="race-chip bad" id="race-blind-time">0.0s</span>
               <span class="race-chip bad" id="race-blind-tokens">0 tok</span>
-              <span class="race-chip bad" id="race-blind-cost">$0.00 / 100x</span>
-              <span class="race-chip bad" id="race-blind-hops">0 / 10 files read</span>
+              <span class="race-chip bad" id="race-blind-cost">$0.00</span>
+              <span class="race-chip bad" id="race-blind-hops">0/8</span>
             </div>
           </div>
-          <svg class="race-svg" id="race-svg-blind"></svg>
+          <svg class="race-svg" id="race-svg-blind" viewBox="0 0 840 220" preserveAspectRatio="xMidYMid meet"></svg>
           <div class="race-caption">
             <div class="race-narration bad" id="race-blind-msg">Starting brute-force grep across all repository files...</div>
           </div>
@@ -715,18 +722,17 @@
         <div class="race-pane relate">
           <div class="race-pane-bar">
             <div class="race-pane-title" style="color:var(--emerald)">
-              ⚡ WITH CODEPULSE + RELATE (.rl) <span class="muted" style="font-weight:500;">(Direct Cypher 25 + Vector graph traversal)</span>
+              ⚡ WITH CODEPULSE <span class="muted" style="font-weight:500;">(Relate .rl)</span>
             </div>
             <div class="race-pane-stats">
-              <span class="race-chip good" id="race-relate-time">0.0 ms</span>
+              <span class="race-chip good" id="race-relate-time">0 ms</span>
               <span class="race-chip good" id="race-relate-tokens">0 tok</span>
-              <span class="race-chip good" id="race-relate-cost">$0.00 / 100x</span>
-              <span class="race-chip good" id="race-relate-recall">100% context</span>
-              <button class="btn" id="btn-race-replay" style="padding:3px 9px;font-size:11px;">↻ Replay</button>
-              <button class="btn primary" id="btn-race-close" style="padding:3px 9px;font-size:11px;">✕ Exit Split</button>
+              <span class="race-chip good" id="race-relate-cost">$0.00</span>
+              <button class="btn" id="btn-race-replay" style="padding:3px 8px;font-size:10.5px;">↻ Replay</button>
+              <button class="btn primary" id="btn-race-close" style="padding:3px 8px;font-size:10.5px;">✕ Exit</button>
             </div>
           </div>
-          <svg class="race-svg" id="race-svg-relate"></svg>
+          <svg class="race-svg" id="race-svg-relate" viewBox="0 0 840 220" preserveAspectRatio="xMidYMid meet"></svg>
           <div class="race-caption">
             <div class="race-narration good" id="race-relate-msg">Executing single in-process Cypher 25 query...</div>
           </div>
@@ -771,7 +777,7 @@
               <div class="roi-metric"><span>Context</span><strong id="roi-with-tokens">—</strong></div>
               <div class="roi-metric"><span>Query time</span><strong id="roi-with-time" style="color:var(--emerald)">—</strong></div>
               <div class="roi-metric"><span>100 edits</span><strong id="roi-with-cost">—</strong></div>
-              <div class="roi-metric"><span>ADRs/Bugs</span><strong style="color:var(--emerald)">100% caught</strong></div>
+              <div class="roi-metric"><span>ADRs/Bugs</span><strong style="color:var(--emerald)">100% OK</strong></div>
             </div>
             <div class="roi-col bad">
               <div class="roi-col-title" style="color:var(--rose)">🙈 Blind Agent</div>
@@ -849,6 +855,7 @@
             <h3>Pre-Merge Verification Checklist</h3>
             <ul class="report-list" id="ai-checklist"></ul>
           </div>
+          <button class="btn" id="btn-copy-pr" style="width:100%;height:34px;">📋 Copy GitHub PR Risk Comment (Markdown)</button>
         </div>
       </div>
 
@@ -993,7 +1000,7 @@
     async function loadAll() {
       const [stats, files] = await Promise.all([api("/api/stats"), api("/api/files")]);
       STATE.files = files;
-      $("store-meta").innerHTML = `<span class="live-dot"></span><span>${esc(stats.db_path)} · ${stats.size_kb || 0} KB · ${stats.total_nodes}n / ${stats.total_relationships}e</span>`;
+      $("store-meta").innerHTML = `<span class="live-dot"></span><span>codepulse.rl · ${stats.size_kb || 0} KB</span>`;
       $("file-count").textContent = `${files.length} files`;
 
       renderFileList();
@@ -1073,7 +1080,7 @@
         $("roi-without-time").textContent = wo.latency_label;
         $("roi-without-cost").textContent = `$${wo.cost_per_100_edits_usd.toFixed(2)}`;
         const missedTotal = wo.missed_adrs + wo.missed_bugs + wo.missed_transitive_files;
-        $("roi-missed").textContent = `${missedTotal} blind spots`;
+        $("roi-missed").textContent = `${missedTotal} missed`;
       }
 
       $("target-path").textContent = b.target.path;
@@ -1455,6 +1462,7 @@
           }),
         });
         const r = res.report;
+        STATE.lastReport = res;
         $("ai-report-output").style.display = "flex";
         $("ai-mode-badge").textContent = r.mode === "gemini-api" ? `GEMINI · ${r.model}` : "OFFLINE RELATE";
         $("ai-summary").innerHTML = formatInline(r.executive_summary);
@@ -1522,6 +1530,58 @@
     }
     $("btn-run-cypher").onclick = runCypher;
 
+    // Copy GitHub PR Risk Comment (Markdown)
+    $("btn-copy-pr").onclick = async () => {
+      const data = STATE.lastReport;
+      if (!data) return;
+      const b = data.blast_radius;
+      const r = data.report;
+      const w = b.roi_comparison ? b.roi_comparison.with_codepulse : null;
+      const md = [
+        `## ⚡ CodePulse Pre-Flight Risk Report — \`${b.target.path}\``,
+        `**Risk:** \`${r.risk_level} (${r.risk_score}/100)\` · **Relate Query:** \`${w ? w.latency_label : "in-process"}\` · **Context Saved:** \`${w ? w.token_savings_pct + "%" : "N/A"}\``,
+        ``,
+        r.executive_summary,
+        ``,
+        `### Impacted Blast Zone (${b.impacted_files.length} files · ${b.impacted_endpoints.length} endpoints)`,
+        ...b.impacted_files.map((f) => `- **Hop ${f.hops}** \`${f.path}\` — ${f.summary}`),
+        ``,
+        `### Key Architectural Warnings`,
+        ...(r.key_warnings || []).map((x) => `- ⚠️ ${x}`),
+        ``,
+        `### Pre-Merge Checklist`,
+        ...(r.recommended_checklist || []).map((x) => `- [ ] ${x}`),
+        ``,
+        `<sub>Generated by CodePulse backed by Relate single-file graph (\`data/codepulse.rl\`).</sub>`,
+      ].join("\n");
+      try {
+        await navigator.clipboard.writeText(md);
+        $("btn-copy-pr").textContent = "✓ Copied PR Markdown to Clipboard!";
+        setTimeout(() => { $("btn-copy-pr").textContent = "📋 Copy GitHub PR Risk Comment (Markdown)"; }, 2200);
+      } catch {
+        prompt("Copy PR Risk Comment Markdown:", md);
+      }
+    };
+
+    // Project Switcher (Self / Fintech Demo / Any GitHub URL or Local Path)
+    $("project-select").onchange = async (e) => {
+      let src = e.target.value;
+      if (src === "custom") {
+        const entered = prompt("Paste a public GitHub repo URL (https://github.com/owner/repo) or a local folder path:");
+        if (!entered || !entered.trim()) { e.target.value = "self"; return; }
+        src = entered.trim();
+      }
+      triggerThinking(`Indexing ${src} into data/codepulse.rl...`, 2200);
+      try {
+        await api("/api/index-target", { method: "POST", body: JSON.stringify({ source: src }) });
+        STATE.selectedFile = null;
+        await loadAll();
+      } catch (err) {
+        alert("Index failed: " + err.message);
+        e.target.value = "self";
+      }
+    };
+
     // Re-index
     $("btn-reindex").onclick = async () => {
       const btn = $("btn-reindex");
@@ -1577,28 +1637,24 @@
       const wo = roi.without_codepulse;
 
       // -----------------------------------------------------------
-      // 1. TOP SVG: BLIND AGENT ZIG-ZAG DETOUR ACROSS ALL REPO FILES
+      // 1. TOP SVG: BLIND AGENT ZIG-ZAG DETOUR (FIXED 840x220 VIEWBOX)
       // -----------------------------------------------------------
       const svgB = $("race-svg-blind");
-      const rB = svgB.getBoundingClientRect();
-      const WB = Math.max(620, rB.width || 780);
-      const HB = Math.max(190, rB.height || 230);
-
+      const WB = 840, HB = 220;
       const scanFiles = STATE.files.slice(0, 8);
-      const nw = 124, nh = 42;
-      // Place 8 files in a 2-row zigzag grid on the left 72% + disconnected ADRs/Bugs/Endpoints on right 28%
+      const nw = 132, nh = 44;
       const scanNodes = scanFiles.map((f, i) => {
         const row = i < 4 ? 0 : 1;
-        const col = row === 0 ? i : (7 - i); // snake order so the red line zig-zags!
-        const x = 24 + col * ((WB * 0.68 - nw) / 3.2);
-        const y = row === 0 ? 22 : HB - nh - 44;
+        const col = row === 0 ? i : (7 - i);
+        const x = 18 + col * 158;
+        const y = row === 0 ? 18 : 118;
         return { ...f, x, y, idx: i };
       });
 
       const missedNodes = [
-        { title: `${b.governing_decisions.length} ADRs`, pill: "MISSED ❌", accent: "#059669", x: WB - nw - 20, y: 18 },
-        { title: `${b.related_bugs.length} Past Bugs`, pill: "MISSED ❌", accent: "#e11d48", x: WB - nw - 20, y: 68 },
-        { title: `${b.impacted_endpoints.length} Endpoints`, pill: "BLIND ❌", accent: "#7c3aed", x: WB - nw - 20, y: 118 },
+        { title: `${b.governing_decisions.length} ADRs`, pill: "MISSED ❌", accent: "#059669", x: 684, y: 14 },
+        { title: `${b.related_bugs.length} Past Bugs`, pill: "MISSED ❌", accent: "#e11d48", x: 684, y: 68 },
+        { title: `${b.impacted_endpoints.length} Endpoints`, pill: "BLIND ❌", accent: "#7c3aed", x: 684, y: 122 },
       ];
 
       function drawBlindStep(visitedCount) {
@@ -1624,14 +1680,12 @@
       }
 
       // -----------------------------------------------------------
-      // 2. BOTTOM SVG: CODEPULSE RELATE DIRECT 1-HOP LASER GRAPH
+      // 2. BOTTOM SVG: CODEPULSE RELATE DIRECT 1-HOP LASER GRAPH (FIXED 840x220 VIEWBOX)
       // -----------------------------------------------------------
       const svgR = $("race-svg-relate");
-      const rR = svgR.getBoundingClientRect();
-      const WR = Math.max(620, rR.width || 780);
-      const HR = Math.max(190, rR.height || 230);
+      const WR = 840, HR = 220;
 
-      const colX = [24, WR * 0.28, WR * 0.54, WR * 0.78];
+      const colX = [18, 236, 456, 682];
       const rCol0 = [
         { id: "adrs", title: `${b.governing_decisions.length} ADRs`, pill: "GOVERNS", accent: "#059669" },
         { id: "bugs", title: `${b.related_bugs.length} Bugs`, pill: "AFFECTS", accent: "#e11d48" },
@@ -1689,9 +1743,8 @@
         drawRelateDone();
         $("race-relate-time").textContent = `✓ ${w.latency_label}`;
         $("race-relate-tokens").textContent = `${fmtNum(w.tokens_per_edit)} tok (-${w.token_savings_pct}%)`;
-        $("race-relate-cost").textContent = `$${w.cost_per_100_edits_usd.toFixed(2)} / 100x`;
-        $("race-relate-recall").textContent = `✓ ${b.governing_decisions.length} ADRs · ${b.related_bugs.length} Bugs · ${b.impacted_endpoints.length} APIs`;
-        $("race-relate-msg").textContent = `✅ Done in ${w.latency_label}! Direct graph path lit up full 3-hop context + ADRs + Bugs without reading unrelated files.`;
+        $("race-relate-cost").textContent = `$${w.cost_per_100_edits_usd.toFixed(2)}`;
+        $("race-relate-msg").textContent = `✅ Done in ${w.latency_label}! Direct graph path lit up full 3-hop context + ${b.governing_decisions.length} ADRs + ${b.related_bugs.length} Bugs + ${b.impacted_endpoints.length} APIs.`;
       }, 320));
 
       // Top (Blind Agent) zig-zags slowly across all 8 files while ticking tokens & seconds!
@@ -1703,8 +1756,8 @@
           const pct = step / scanNodes.length;
           $("race-blind-time").textContent = `${(targetSec * pct).toFixed(1)}s`;
           $("race-blind-tokens").textContent = `${fmtNum(Math.round(wo.tokens_per_edit * pct))} tok`;
-          $("race-blind-cost").textContent = `$${(wo.cost_per_100_edits_usd * pct).toFixed(2)} / 100x`;
-          $("race-blind-hops").textContent = `${step} / ${scanNodes.length} files read`;
+          $("race-blind-cost").textContent = `$${(wo.cost_per_100_edits_usd * pct).toFixed(2)}`;
+          $("race-blind-hops").textContent = `${step}/${scanNodes.length}`;
           if (step < scanNodes.length) {
             $("race-blind-msg").textContent = `Scanning file ${step}/${scanNodes.length} (${scanNodes[step - 1].name}) with brute-force grep — burning tokens...`;
           } else {

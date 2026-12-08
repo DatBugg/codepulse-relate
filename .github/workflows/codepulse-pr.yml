@@ -1,0 +1,31 @@
+name: CodePulse Relate Blast-Radius Check
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  codepulse-blast-radius:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CodePulse (with embedded Relate)
+        run: pip install -e .
+
+      - name: Index repository into single-file Relate store
+        run: codepulse index .
+
+      - name: Run Blast-Radius analysis on changed files
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '\.(py|ts|js|html)$' || true)
+          for f in $CHANGED; do
+            echo "### Blast Radius for $f"
+            codepulse blast "$f" --hops 3 || true
+          done

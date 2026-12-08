@@ -26,6 +26,7 @@ _IGNORED_DIRS = {
     ".pytest_cache",
     ".mypy_cache",
     "submission",
+    "examples",
 }
 
 _SUPPORTED_EXTS = {
@@ -442,6 +443,16 @@ def index_repository(
                 ]
                 if p in known_paths
             ],
+        )
+
+    if seed_history and "ledger.py" in known_paths and "checkout_service.py" in known_paths:
+        graph.record_bug(
+            bug_id="BUG-101",
+            title="Duplicate charge on Stripe timeout retry without idempotency lock",
+            severity="CRITICAL",
+            root_cause="Retrying `charge_token` after a 504 gateway timeout posted a second debit in `ledger.py`.",
+            fix_notes="Enforced unique idempotency_key constraint in `ledger.py` and propagated key from `api.py`.",
+            target_files=[p for p in ["ledger.py", "stripe_gateway.py", "checkout_service.py"] if p in known_paths],
         )
 
     stats = graph.get_stats()

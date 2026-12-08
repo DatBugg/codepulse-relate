@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +43,10 @@ class BugRequest(BaseModel):
 
 class CypherRequest(BaseModel):
     query: str = Field(min_length=3)
+
+
+class IndexTargetRequest(BaseModel):
+    source: str = Field(min_length=1, description="'self', 'fintech', local folder path, or https://github.com/owner/repo")
 
 
 def create_app(
@@ -135,6 +141,32 @@ def create_app(
     @app.post("/api/reindex")
     def api_reindex() -> dict[str, Any]:
         return index_repository(resolved_repo, resolved_db, reset=True, seed_history=True)
+
+    @app.post("/api/index-target")
+    def api_index_target(req: IndexTargetRequest) -> dict[str, Any]:
+        src = req.source.strip()
+        if src == "self":
+            return index_repository(resolved_repo, resolved_db, reset=True, seed_history=True)
+        if src == "fintech":
+            fintech_dir = resolved_repo / "examples" / "fintech-payments"
+            if not fintech_dir.exists():
+                raise HTTPException(status_code=404, detail="Fintech example directory not found")
+            return index_repository(fintech_dir, resolved_db, reset=True, seed_history=True)
+        if src.startswith("https://github.com/"):
+            with tempfile.TemporaryDirectory(prefix="codepulse_clone_") as tmp_dir:
+                proc = subprocess.run(
+                    ["git", "clone", "--depth", "1", src, tmp_dir],
+                    capture_output=True,
+                    text=True,
+                    timeout=45,
+                )
+                if proc.returncode != 0:
+                    raise HTTPException(status_code=400, detail=f"git clone failed: {proc.stderr.strip()[:200]}")
+                return index_repository(tmp_dir, resolved_db, reset=True, seed_history=False)
+        target_path = Path(src).expanduser().resolve()
+        if not target_path.exists() or not target_path.is_dir():
+            raise HTTPException(status_code=404, detail=f"Directory not found: {src}")
+        return index_repository(target_path, resolved_db, reset=True, seed_history=False)
 
     return app
 

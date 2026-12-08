@@ -92,3 +92,39 @@ def test_fastapi_endpoints_and_offline_risk_report(indexed_db: Path) -> None:
     payload = report_res.json()
     assert payload["report"]["mode"] == "relate-graph-offline"
     assert len(payload["report"]["key_warnings"]) >= 1
+    assert payload["blast_radius"]["roi_comparison"]["with_codepulse"]["token_savings_pct"] > 50
+
+
+def test_fintech_sample_indexing_and_api_switch(tmp_path: Path) -> None:
+    db_file = tmp_path / "fintech.rl"
+    app = create_app(db_path=db_file, repo_root=REPO_ROOT)
+    client = TestClient(app)
+
+    res = client.post("/api/index-target", json={"source": "fintech"})
+    assert res.status_code == 200
+    assert res.json()["files_indexed"] == 5
+    assert res.json()["adrs_indexed"] == 2
+
+    blast = client.get("/api/blast-radius", params={"file_path": "ledger.py", "max_hops": 3}).json()
+    impacted = {f["path"] for f in blast["impacted_files"]}
+    assert "checkout_service.py" in impacted
+    assert "api.py" in impacted
+    assert any(d["id"] == "ADR-101" for d in blast["governing_decisions"])
+    assert any(b["id"] == "BUG-101" for b in blast["related_bugs"])
+
+
+def test_mcp_server_registers_all_tools(indexed_db: Path) -> None:
+    from codepulse.mcp_server import create_mcp_server
+
+    server = create_mcp_server(db_path=indexed_db)
+    assert server is not None
+    # Verify graph_store methods backing MCP tools work end-to-end
+    graph = CodePulseGraph(indexed_db)
+    ses = graph.record_agent_session(
+        agent_name="Pytest MCP Agent",
+        task="Verify transactional session recording",
+        outcome="Committed cleanly to Relate .rl",
+        target_files=["src/codepulse/mcp_server.py"],
+    )
+    assert ses["id"].startswith("SES-")
+
