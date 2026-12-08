@@ -12,3 +12,7 @@ dist/
 build/
 .next/
 *.log
+HACKATHON.md
+IDEAS.md
+submission/
+.tech-resume/
