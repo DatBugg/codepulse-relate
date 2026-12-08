@@ -334,11 +334,61 @@ class CodePulseGraph:
             },
         }
 
+        # Plain-language architectural briefing computed directly from Relate topology
+        total_imp = len(impacted_files)
+        if hop1_count >= 4 or total_imp >= 6:
+            arch_role = "Core Architectural Hub (High Blast Radius)"
+        elif hop1_count >= 2:
+            arch_role = "Shared Service / Connector Module"
+        elif total_imp >= 1:
+            arch_role = "Upstream Dependency Module"
+        else:
+            arch_role = "Leaf / Entry-Point Module (Low Coupling)"
+
+        hop1_names = [f["name"] for f in impacted_files if f["hops"] == 1][:4]
+        hop2_names = [f["name"] for f in impacted_files if f["hops"] >= 2][:4]
+        sym_names = [f"{s['name']} ({s['kind']})" for s in symbols[:5]]
+
+        if total_imp > 0:
+            what_breaks = (
+                f"Editing `{target['name']}` directly affects **{hop1_count} file(s)** ({', '.join(hop1_names)})"
+            )
+            if hop2_names:
+                what_breaks += f" and cascades transitively into **{hop2plus_count} downstream file(s)** ({', '.join(hop2_names)})"
+            if impacted_endpoints:
+                what_breaks += f", exposing **{len(impacted_endpoints)} API endpoint(s)**."
+            else:
+                what_breaks += "."
+        else:
+            what_breaks = (
+                f"`{target['name']}` is a leaf module with no upstream importers — changes stay isolated "
+                f"(it depends on {len(direct_dependencies)} internal module(s))."
+            )
+
+        if governing_decisions or related_bugs:
+            guardrail_note = (
+                f"Relate surfaced **{len(governing_decisions)} governing ADR(s)** and "
+                f"**{len(related_bugs)} historical bug(s)** in this blast zone."
+            )
+        else:
+            guardrail_note = (
+                "No ADRs or bugs recorded yet for this repo — use the `+ Memory` tab or MCP server to attach architectural constraints."
+            )
+
+        briefing = {
+            "role": arch_role,
+            "what_breaks": what_breaks,
+            "guardrail_note": guardrail_note,
+            "key_symbols": sym_names,
+            "depends_on": [d["name"] for d in direct_dependencies[:5]],
+        }
+
         return {
             "target": target,
             "max_hops": max_hops,
             "risk_score": risk_score,
             "risk_level": risk_level,
+            "briefing": briefing,
             "impacted_files": impacted_files,
             "direct_dependencies": direct_dependencies,
             "impacted_endpoints": impacted_endpoints,

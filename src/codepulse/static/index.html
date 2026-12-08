@@ -726,6 +726,11 @@
 
       <div class="blind-banner" id="blind-banner"></div>
 
+      <!-- Instant Plain-Language Architectural Insight Strip -->
+      <div id="graph-insight-bar" style="position:absolute;top:62px;left:16px;right:16px;z-index:12;pointer-events:none;display:flex;justify-content:center;">
+        <div id="graph-insight-pill" style="pointer-events:auto;max-width:780px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:7px 14px;font-size:12px;color:var(--text-secondary);box-shadow:var(--shadow-sm);line-height:1.4;display:none;"></div>
+      </div>
+
       <svg id="canvas-viewport"></svg>
 
       <!-- TOP / BOTTOM VISUAL NODE-GRAPH RACE (INSIDE STAGE) -->
@@ -837,6 +842,13 @@
             <div class="kpi"><div class="kpi-val" style="color:var(--emerald)" id="kpi-adrs">0</div><div class="kpi-lbl">ADRs</div></div>
             <div class="kpi"><div class="kpi-val" style="color:var(--rose)" id="kpi-bugs">0</div><div class="kpi-lbl">Bugs</div></div>
           </div>
+        </div>
+
+        <div class="section-card" id="briefing-card" style="background:var(--accent-soft);border-color:rgba(37,99,235,0.22);">
+          <h3 style="color:var(--accent);">Architectural Explanation <span id="briefing-role" style="font-family:var(--mono);font-size:10px;text-transform:none;"></span></h3>
+          <p id="briefing-breaks" style="font-size:12px;line-height:1.5;color:var(--text);"></p>
+          <p id="briefing-guardrail" style="font-size:11.5px;line-height:1.45;color:var(--text-secondary);"></p>
+          <div id="briefing-symbols" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;"></div>
         </div>
 
         <div class="section-card">
@@ -1158,6 +1170,20 @@
       $("kpi-eps").textContent = b.impacted_endpoints.length;
       $("kpi-adrs").textContent = b.governing_decisions.length;
       $("kpi-bugs").textContent = b.related_bugs.length;
+
+      // Instant Plain-Language Architectural Explanation (right panel + canvas strip)
+      if (b.briefing) {
+        $("briefing-role").textContent = b.briefing.role;
+        $("briefing-breaks").innerHTML = formatInline(b.briefing.what_breaks);
+        $("briefing-guardrail").innerHTML = formatInline(b.briefing.guardrail_note);
+        $("briefing-symbols").innerHTML = (b.briefing.key_symbols || []).length
+          ? `<span class="muted" style="font-size:10.5px;margin-right:2px;">Defines:</span>` +
+            b.briefing.key_symbols.map((s) => `<code class="inline">${esc(s)}</code>`).join("")
+          : "";
+        const pill = $("graph-insight-pill");
+        pill.innerHTML = `<strong style="color:var(--accent)">${esc(b.briefing.role)}:</strong> ${formatInline(b.briefing.what_breaks)}`;
+        pill.style.display = "block";
+      }
 
       $("cnt-impacted").textContent = b.impacted_files.length;
       $("list-impacted").innerHTML = b.impacted_files.length
