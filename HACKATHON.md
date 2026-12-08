@@ -43,13 +43,13 @@ Every submission README **must** explicitly document:
 7. **Disclosure statement:** Relate capabilities used, 3rd-party libs/datasets, and AI coding tools/models used
 
 ## Deliverables Checklist
-- [ ] **Checkpoint 1:** Registered on Devpost (`https://relate.devpost.com/`)
-- [ ] **Checkpoint 2:** Idea approved in `IDEAS.md`
-- [ ] Working MVP using Relate meaningfully (not prompt-only)
-- [ ] Persistent Relate store (`single file` or `directory`) committed in repo for judges to inspect
-- [ ] Public GitHub repository under `DatBugg` (MIT or Apache-2.0 license)
+- [x] **Checkpoint 1:** Registered on Devpost (`https://relate.devpost.com/`)
+- [x] **Checkpoint 2:** Idea approved in `IDEAS.md` (`CodePulse`)
+- [x] Working MVP using Relate meaningfully (not prompt-only) + 5/5 `pytest` tests passing
+- [x] Persistent Relate store (`data/codepulse.rl`, 108 KB) committed in repo for judges to inspect
+- [ ] Public GitHub repository under `DatBugg` (MIT license)
 - [ ] **GitHub Topic `relate` added** (and optionally `relate-neo4j-hackathon`)
-- [ ] Complete README matching all required template fields + Disclosure statement
-- [ ] **1–2 minute demo video** (max 2:00, publicly accessible without login, showing LLM/key-dependent features working)
+- [x] Complete README matching all required template fields + Disclosure statement
+- [ ] **1–2 minute demo video** (max 2:00, publicly accessible without login)
 - [ ] Devpost submission draft filled (Title, Description, Repo URL, Video URL, Screenshots)
 - [ ] **Checkpoint 3:** Final Submit approved by Gonzalo before Dec 11, 2026 @ 23:00 AR

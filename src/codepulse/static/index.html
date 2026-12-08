@@ -713,6 +713,15 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function formatInline(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code style="font-family:var(--mono);font-size:11px;color:#7dd3fc;background:#111827;padding:1px 4px;border-radius:3px">$1</code>');
+    }
+
     async function api(url, opts = {}) {
       const res = await fetch(url, {
         headers: { "Content-Type": "application/json" },
@@ -925,10 +934,10 @@
         const r = res.report;
         $("ai-report-output").style.display = "flex";
         $("ai-mode-badge").textContent = r.mode === "gemini-api" ? `GEMINI · ${r.model}` : "OFFLINE RELATE";
-        $("ai-summary").textContent = r.executive_summary;
+        $("ai-summary").innerHTML = formatInline(r.executive_summary);
         $("ai-note").textContent = r.note || "";
-        $("ai-warnings").innerHTML = (r.key_warnings || []).map((w) => `<li>${w}</li>`).join("");
-        $("ai-checklist").innerHTML = (r.recommended_checklist || []).map((c) => `<li>${c}</li>`).join("");
+        $("ai-warnings").innerHTML = (r.key_warnings || []).map((w) => `<li>${formatInline(w)}</li>`).join("");
+        $("ai-checklist").innerHTML = (r.recommended_checklist || []).map((c) => `<li>${formatInline(c)}</li>`).join("");
       } finally {
         btn.disabled = false;
         btn.textContent = "Generate Pre-Flight Risk Report";
@@ -1145,8 +1154,8 @@
           if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = 0; n.vy = 0; }
           else {
             n.vx *= damping; n.vy *= damping;
-            n.x = Math.max(40, Math.min(W - 40, n.x + n.vx));
-            n.y = Math.max(55, Math.min(H - 55, n.y + n.vy));
+            n.x = Math.max(72, Math.min(W - 72, n.x + n.vx));
+            n.y = Math.max(60, Math.min(H - 64, n.y + n.vy));
           }
           n.el.setAttribute("transform", `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
         }
