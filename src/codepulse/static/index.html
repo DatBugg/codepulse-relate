@@ -629,6 +629,108 @@
     }
     .muted { color: var(--text-muted); font-size: 12px; }
 
+    /* Guided Demo Tour Spotlight & Narration Card */
+    .btn.demo-play {
+      background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+    }
+    .btn.demo-play:hover {
+      background: linear-gradient(135deg, rgba(14,165,233,0.34), rgba(16,185,129,0.34));
+      border-color: #38bdf8;
+    }
+    .btn.demo-play.running {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fda4af;
+    }
+    .tour-highlight {
+      position: relative !important;
+      z-index: 80 !important;
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 0 6px rgba(56, 189, 248, 0.25), 0 0 28px rgba(56, 189, 248, 0.45) !important;
+      border-radius: 9px;
+      animation: tourPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes tourPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #38bdf8, 0 0 0 5px rgba(56, 189, 248, 0.22), 0 0 24px rgba(56, 189, 248, 0.4); }
+      50% { box-shadow: 0 0 0 2.5px #34d399, 0 0 0 9px rgba(16, 185, 129, 0.22), 0 0 34px rgba(56, 189, 248, 0.58); }
+    }
+    .tour-popover {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(500px, calc(100vw - 32px));
+      background: rgba(17, 17, 22, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 15px 17px 13px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(56, 189, 248, 0.15);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .tour-popover.open { display: flex; }
+    .tour-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tour-step-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tour-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .tour-body {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+    .tour-action-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 7px;
+      padding: 5px 9px;
+    }
+    .tour-progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .tour-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.25s linear;
+    }
+    .tour-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
     /* SVG Node Card styles */
     .graph-node { cursor: pointer; transition: opacity 0.2s; }
     .graph-node rect.node-bg { transition: stroke 0.15s, fill 0.15s; }
@@ -664,6 +766,10 @@
     </div>
 
     <div class="header-right">
+      <button class="btn demo-play" id="btn-guided-demo" title="Run an automated interactive walkthrough of CodePulse">
+        <span id="demo-play-icon">▶</span>
+        <span id="demo-play-label">Guided Demo</span>
+      </button>
       <div class="store-pill" id="store-meta">
         <span class="live-dot"></span>
         <span>loading...</span>
@@ -847,6 +953,26 @@
       </div>
     </aside>
   </main>
+
+  <!-- Guided Demo Floating Narration Card -->
+  <div class="tour-popover" id="tour-popover" role="dialog" aria-label="Guided Demo">
+    <div class="tour-head">
+      <span class="tour-step-pill" id="tour-step-pill">STEP 1 / 6</span>
+      <span class="muted" id="tour-status-text" style="font-family:var(--mono);font-size:10.5px;">AUTO-PLAYING</span>
+    </div>
+    <div class="tour-title" id="tour-title">Welcome to CodePulse</div>
+    <div class="tour-body" id="tour-body"></div>
+    <div class="tour-action-pill" id="tour-action"></div>
+    <div class="tour-progress-track"><div class="tour-progress-fill" id="tour-progress"></div></div>
+    <div class="tour-controls">
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="tour-prev" style="padding:4px 9px;font-size:11.5px;">← Prev</button>
+        <button class="btn" id="tour-pause" style="padding:4px 10px;font-size:11.5px;">Pause</button>
+        <button class="btn" id="tour-next" style="padding:4px 9px;font-size:11.5px;">Next →</button>
+      </div>
+      <button class="btn ghost" id="tour-close" style="font-size:11.5px;">Exit Demo ✕</button>
+    </div>
+  </div>
 
   <script>
     const STATE = {
@@ -1374,6 +1500,205 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Re-index";
+      }
+    };
+
+    // =========================================================================
+    // Guided Auto-Play Demo Engine (Spotlights + Live Relate Queries)
+    // =========================================================================
+    const TOUR = {
+      active: false,
+      paused: false,
+      stepIndex: 0,
+      timer: null,
+      progressTimer: null,
+      currentEl: null,
+    };
+
+    function clearHighlight() {
+      if (TOUR.currentEl) {
+        TOUR.currentEl.classList.remove("tour-highlight");
+        TOUR.currentEl = null;
+      }
+    }
+
+    function highlight(selectorOrEl) {
+      clearHighlight();
+      const el = typeof selectorOrEl === "string" ? document.querySelector(selectorOrEl) : selectorOrEl;
+      if (el) {
+        el.classList.add("tour-highlight");
+        TOUR.currentEl = el;
+      }
+    }
+
+    function switchTab(name) {
+      const t = document.querySelector(`.tab[data-tab="${name}"]`);
+      if (t) t.click();
+    }
+
+    async function typeInto(el, text, speed = 32) {
+      el.value = "";
+      for (let i = 0; i < text.length; i++) {
+        if (!TOUR.active) return;
+        el.value += text[i];
+        await new Promise((r) => setTimeout(r, speed));
+      }
+    }
+
+    const TOUR_STEPS = [
+      {
+        title: "1. Single-File Relate Graph Store (Zero Servers)",
+        body: "CodePulse indexes any repository (Python AST, API routes, Markdown ADRs & historical bugs) into a single portable <strong>Relate (.rl)</strong> file. No external database server is running — everything executes in-process.",
+        action: "⚡ Inspecting live bundle: data/codepulse.rl (49 nodes, 86 relationships)",
+        duration: 6200,
+        run: async () => {
+          $("search-dropdown").classList.remove("open");
+          switchTab("blast");
+          await selectFile("src/codepulse/graph_store.py");
+          highlight("#store-meta");
+        },
+      },
+      {
+        title: "2. Multi-Hop Blast Radius via Cypher 25",
+        body: "Before editing a core file, CodePulse traverses <code class=\"inline\">[:IMPORTS*1..3]</code> in Relate to map direct callers (Hop 1), transitive UI impact (Hop 2), exposed REST endpoints, governing ADRs, and past bugs.",
+        action: "⚡ Switching target to src/codepulse/embeddings.py → tracing 3-hop ripple...",
+        duration: 6800,
+        run: async () => {
+          switchTab("blast");
+          highlight("section.stage");
+          await selectFile("src/codepulse/embeddings.py");
+          await new Promise((r) => setTimeout(r, 2400));
+          if (TOUR.active) await selectFile("src/codepulse/graph_store.py");
+        },
+      },
+      {
+        title: "3. Offline Hybrid Vector + Graph Search (⌘K)",
+        body: "Every node stores a 64-dim <code class=\"inline\">FLOAT32</code> embedding inside Relate. Queries run native <code class=\"inline\">vector.similarity.cosine()</code> paired with 1-hop graph context — 100% offline, zero GPU.",
+        action: "⚡ Typing 'lock conflict' into ⌘K search → running vector.similarity.cosine()...",
+        duration: 6800,
+        run: async () => {
+          highlight(".search-box");
+          const inp = $("search-input");
+          await typeInto(inp, "lock conflict", 45);
+          if (TOUR.active) await runHybridSearch("lock conflict");
+        },
+      },
+      {
+        title: "4. Pre-Flight Risk Report (Gemini 4 Hydrogen / Offline)",
+        body: "CodePulse feeds the exact Relate blast-radius subgraph to <strong>Gemini 4 Hydrogen</strong> (or runs 100% offline if no API key is set) to warn engineers & coding agents before a breaking change merges.",
+        action: "⚡ Opening Pre-Flight AI tab → generating live risk report...",
+        duration: 7200,
+        run: async () => {
+          $("search-dropdown").classList.remove("open");
+          switchTab("ai");
+          highlight("#btn-risk-report");
+          await typeInto($("change-desc"), "Change VECTOR_DIM from 64 to 128 in embeddings.py", 22);
+          if (TOUR.active) $("btn-risk-report").click();
+        },
+      },
+      {
+        title: "5. Interactive Cypher 25 Playground",
+        body: "Judges and developers can query <code class=\"inline\">data/codepulse.rl</code> directly with read-only Cypher 25 right from the browser — or inspect it with the official <code class=\"inline\">relate</code> CLI.",
+        action: "⚡ Running MATCH (f:File)<-[:IMPORTS]-(c:File) against data/codepulse.rl...",
+        duration: 6500,
+        run: async () => {
+          switchTab("cypher");
+          const preset = document.querySelector('[data-cypher*="inbound"], [data-cypher*="dependents"]');
+          if (preset) {
+            highlight(preset);
+            preset.click();
+          } else {
+            highlight("#btn-run-cypher");
+            await runCypher();
+          }
+        },
+      },
+      {
+        title: "6. Transactional Multi-Agent Memory (MCP + ACID)",
+        body: "Through the built-in <strong>MCP stdio server</strong> or this <code class=\"inline\">+ Memory</code> tab, coding agents (Antigravity, Claude Code, Cursor) commit new ADRs & bugs into <code class=\"inline\">codepulse.rl</code> inside safe ACID transactions.",
+        action: "✓ Demo complete! Click any file or explore freely.",
+        duration: 6500,
+        run: async () => {
+          switchTab("write");
+          highlight("#btn-save-mem");
+        },
+      },
+    ];
+
+    function stopTour() {
+      TOUR.active = false;
+      TOUR.paused = false;
+      clearTimeout(TOUR.timer);
+      clearInterval(TOUR.progressTimer);
+      clearHighlight();
+      $("tour-popover").classList.remove("open");
+      $("search-dropdown").classList.remove("open");
+      $("btn-guided-demo").classList.remove("running");
+      $("demo-play-icon").textContent = "▶";
+      $("demo-play-label").textContent = "Guided Demo";
+    }
+
+    async function runTourStep(idx) {
+      if (!TOUR.active) return;
+      if (idx >= TOUR_STEPS.length) {
+        switchTab("blast");
+        stopTour();
+        return;
+      }
+      TOUR.stepIndex = Math.max(0, idx);
+      clearTimeout(TOUR.timer);
+      clearInterval(TOUR.progressTimer);
+
+      const step = TOUR_STEPS[TOUR.stepIndex];
+      $("tour-step-pill").textContent = `STEP ${TOUR.stepIndex + 1} / ${TOUR_STEPS.length}`;
+      $("tour-title").textContent = step.title;
+      $("tour-body").innerHTML = step.body;
+      $("tour-action").textContent = step.action;
+      $("tour-status-text").textContent = TOUR.paused ? "PAUSED" : "AUTO-PLAYING";
+      $("tour-progress").style.width = "0%";
+      $("tour-prev").disabled = TOUR.stepIndex === 0;
+
+      await step.run();
+      if (!TOUR.active) return;
+
+      const start = Date.now();
+      const dur = step.duration;
+      TOUR.progressTimer = setInterval(() => {
+        if (!TOUR.active || TOUR.paused) return;
+        const pct = Math.min(100, ((Date.now() - start) / dur) * 100);
+        $("tour-progress").style.width = pct.toFixed(1) + "%";
+      }, 60);
+
+      if (!TOUR.paused) {
+        TOUR.timer = setTimeout(() => runTourStep(TOUR.stepIndex + 1), dur);
+      }
+    }
+
+    $("btn-guided-demo").onclick = () => {
+      if (TOUR.active) {
+        stopTour();
+      } else {
+        TOUR.active = true;
+        TOUR.paused = false;
+        $("tour-popover").classList.add("open");
+        $("btn-guided-demo").classList.add("running");
+        $("demo-play-icon").textContent = "■";
+        $("demo-play-label").textContent = "Stop Demo";
+        $("tour-pause").textContent = "Pause";
+        runTourStep(0);
+      }
+    };
+    $("tour-close").onclick = stopTour;
+    $("tour-prev").onclick = () => { if (TOUR.stepIndex > 0) runTourStep(TOUR.stepIndex - 1); };
+    $("tour-next").onclick = () => runTourStep(TOUR.stepIndex + 1);
+    $("tour-pause").onclick = () => {
+      TOUR.paused = !TOUR.paused;
+      $("tour-pause").textContent = TOUR.paused ? "Resume" : "Pause";
+      $("tour-status-text").textContent = TOUR.paused ? "PAUSED" : "AUTO-PLAYING";
+      if (TOUR.paused) {
+        clearTimeout(TOUR.timer);
+      } else {
+        TOUR.timer = setTimeout(() => runTourStep(TOUR.stepIndex + 1), 2200);
       }
     };
 
