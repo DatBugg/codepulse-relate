@@ -3,6 +3,8 @@
 **CodePulse** gives AI coding agents (and the engineers who review their PRs) persistent architectural memory inside a single portable **Relate** (`.rl`) graph file. Instead of blindly editing files and breaking downstream APIs or violating past Architectural Decision Records (ADRs), agents query **CodePulse** via **MCP**, **CLI**, or the **Interactive Graph Explorer** to trace 1–3 hop blast radius, surface governing ADRs and historical bugs via **hybrid vector + Cypher search**, and commit new decisions transactionally.
 
 > Built for the **Relate by Neo4j Hackathon ("Context, connected")**. CodePulse **self-indexes its own repository** into `data/codepulse.rl` (and can switch in 1 click to the bundled **Fintech Payments** sample or clone & index **any public GitHub repository**) so judges can run one command and immediately explore real connected code context — **100% offline with zero external servers or API keys required**.
+>
+> **🎬 Watch the 1:43 Demo Video (YouTube):** https://www.youtube.com/watch?v=WzA73kJS384
 
 ![CodePulse Studio UI — Relate Single-File Blast-Radius Explorer](docs/assets/codepulse-studio-ui.png)
 
