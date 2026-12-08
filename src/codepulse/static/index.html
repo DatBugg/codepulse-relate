@@ -4,129 +4,251 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodePulse — Relate Graph Memory & Blast-Radius Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #121722;
-      --surface-2: #182030;
-      --border: #243047;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-elevated: #17171c;
+      --surface-hover: #1e1e26;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
       --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
       --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
       --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
       --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
       --violet: #a78bfa;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      font-size: 13px;
+      --violet-soft: rgba(167, 139, 250, 0.12);
+
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 10px;
     }
 
-    /* Header */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    body { display: flex; flex-direction: column; }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+    /* Top Bar */
     header {
-      height: 54px;
+      height: 56px;
       padding: 0 18px;
-      background: var(--surface);
+      background: rgba(17, 17, 20, 0.9);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-shrink: 0;
+      z-index: 30;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+      flex-shrink: 0;
     }
-    .brand-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #0ea5e9, #10b981);
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
       display: grid;
       place-items: center;
-      font-weight: 800;
-      color: #04121d;
-      font-size: 14px;
-      letter-spacing: -0.5px;
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.25);
     }
-    .brand h1 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.2px;
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
-    .brand span {
-      font-size: 11px;
-      color: var(--muted);
-      display: block;
-      margin-top: -1px;
+    .tag-relate {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 1px 6px;
+      border-radius: 999px;
     }
-    .header-meta {
+
+    /* Command-palette style Hybrid Search in Header */
+    .search-center {
+      position: relative;
+      flex: 1;
+      max-width: 460px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 0 10px;
+      height: 36px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .search-box:focus-within {
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12.5px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      right: 0;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 6px;
+      display: none;
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .search-dropdown.open { display: block; }
+    .search-dd-header {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 5px 8px 6px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .hit-row {
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.12s;
+    }
+    .hit-row:hover { background: var(--surface-hover); }
+    .hit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .hit-name { font-weight: 500; font-size: 12.5px; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hit-score { font-family: var(--mono); font-size: 11px; color: var(--emerald); flex-shrink: 0; }
+    .hit-desc { font-size: 11.5px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .header-right {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
-    .pill {
+    .store-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 11.5px;
-      color: var(--text);
       font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
     }
-    .pill.live::before {
-      content: "";
-      width: 7px;
-      height: 7px;
+    .live-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--emerald);
       box-shadow: 0 0 8px var(--emerald);
     }
-    .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-    .btn:hover { background: #202b40; border-color: #354769; }
-    .btn.primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #fff;
-    }
-    .btn.primary:hover { background: #0369a1; }
-    .btn.sm { padding: 4px 8px; font-size: 11px; }
 
-    /* Main 3-column layout */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.22); }
+    .btn.primary {
+      background: #f4f4f5;
+      color: #09090b;
+      border-color: #f4f4f5;
+      font-weight: 600;
+    }
+    .btn.primary:hover { background: #e4e4e7; }
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 5px 9px;
+    }
+    .btn.ghost:hover { background: var(--surface-hover); color: var(--text); }
+    .btn.ghost.active { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+
+    /* Main Workspace Layout */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 290px 1fr 390px;
+      grid-template-columns: 248px 1fr 356px;
       min-height: 0;
     }
 
-    /* Left Sidebar */
+    /* Left File Explorer */
     aside.left {
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -134,223 +256,180 @@
       flex-direction: column;
       min-height: 0;
     }
-    .panel-section {
-      padding: 12px 14px;
+    .rail-header {
+      padding: 13px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       border-bottom: 1px solid var(--border);
     }
-    .section-title {
+    .rail-title {
       font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .search-row {
-      display: flex;
-      gap: 6px;
-    }
-    input[type="text"], input[type="password"], textarea, select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 7px;
-      padding: 7px 9px;
-      font-size: 12px;
-      font-family: inherit;
-      outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    .search-results {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-    .hit-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 9px;
-      cursor: pointer;
-      transition: border-color 0.15s;
-    }
-    .hit-card:hover { border-color: var(--accent); }
-    .hit-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-    .hit-title {
       font-weight: 600;
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
-    .sim-score {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--emerald);
-      flex-shrink: 0;
-    }
-    .hit-sub {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .file-list {
       flex: 1;
       overflow-y: auto;
       padding: 8px;
       display: flex;
       flex-direction: column;
+      gap: 2px;
+    }
+    .file-row {
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s;
+      display: flex;
+      flex-direction: column;
       gap: 4px;
     }
-    .file-item {
-      padding: 8px 10px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
+    .file-row:hover { background: var(--surface-hover); }
+    .file-row.active {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.35);
     }
-    .file-item:hover { background: var(--surface-2); }
-    .file-item.active {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.45);
-    }
-    .file-name {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-all;
-    }
-    .file-badges {
+    .file-row-top {
       display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      margin-top: 4px;
-      flex-wrap: wrap;
     }
-    .badge {
-      font-size: 10px;
+    .file-basename {
       font-family: var(--mono);
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .badge.deps { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
-    .badge.adr { color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
-    .badge.bug { color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
+    .file-dir {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .impact-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .impact-pill.hot { color: var(--amber); border-color: rgba(245, 158, 11, 0.3); background: var(--amber-soft); }
+    .file-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .mini-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
 
-    /* Center Graph Canvas */
-    section.canvas-wrap {
+    /* Center Interactive Canvas */
+    section.stage {
       position: relative;
-      background:
-        radial-gradient(circle at 1px 1px, #1c2434 1px, transparent 0);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
       background-size: 24px 24px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
-    .canvas-toolbar {
+    .stage-toolbar {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 14px;
+      left: 16px;
+      right: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
-      z-index: 5;
+      z-index: 15;
     }
-    .toolbar-group {
-      display: flex;
-      gap: 6px;
+    .floating-bar {
       pointer-events: auto;
-      background: rgba(18, 23, 34, 0.9);
-      backdrop-filter: blur(8px);
-      padding: 5px 8px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
+      display: flex;
       align-items: center;
+      gap: 4px;
+      background: rgba(17, 17, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    .hop-btn {
+    .divider-v {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 4px;
+    }
+    .seg-btn {
       background: transparent;
       border: 1px solid transparent;
-      color: var(--muted);
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .hop-btn.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      color: var(--text);
-    }
-    #graph-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-    }
-    #graph-svg:active { cursor: grabbing; }
-    .canvas-legend {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: rgba(18, 23, 34, 0.9);
-      backdrop-filter: blur(8px);
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .swatch {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .tooltip {
-      position: absolute;
-      pointer-events: none;
-      background: rgba(11, 14, 20, 0.96);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      max-width: 260px;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
       font-size: 11.5px;
-      z-index: 20;
-      display: none;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .seg-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .seg-btn.active {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
     }
 
-    /* Right Inspector */
+    #canvas-viewport {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      user-select: none;
+    }
+    #canvas-viewport:active { cursor: grabbing; }
+
+    .stage-footer {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .legend-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(17, 17, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Right Inspector Panel */
     aside.right {
       background: var(--surface);
       border-left: 1px solid var(--border);
@@ -359,333 +438,412 @@
       min-height: 0;
     }
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
+      padding: 8px 10px 0;
+      gap: 2px;
       border-bottom: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
     }
     .tab {
-      padding: 10px 6px;
+      flex: 1;
       text-align: center;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
+      padding: 8px 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
       cursor: pointer;
       border-bottom: 2px solid transparent;
-      transition: color 0.15s, border-color 0.15s;
+      transition: all 0.15s;
     }
-    .tab:hover { color: var(--text); }
+    .tab:hover { color: var(--text-secondary); }
     .tab.active {
-      color: var(--accent);
+      color: var(--text);
       border-bottom-color: var(--accent);
-      background: var(--surface);
     }
     .tab-pane {
       display: none;
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 16px;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .tab-pane.active { display: flex; }
 
-    .risk-banner {
-      padding: 12px;
-      border-radius: 9px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .hero-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 12px;
     }
-    .risk-score-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .hero-path {
       font-family: var(--mono);
-      font-weight: 800;
-      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
     }
-    .risk-CRITICAL { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.5); }
-    .risk-HIGH { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
-    .risk-MEDIUM { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.5); }
-    .risk-LOW { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .hero-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-top: 3px;
+    }
+    .score-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 68px;
+    }
+    .score-CRITICAL { background: var(--rose-soft); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .score-HIGH { background: var(--amber-soft); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .score-MEDIUM { background: var(--accent-soft); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .score-LOW { background: var(--emerald-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
 
-    .card {
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .kpi {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      border-radius: 7px;
+      padding: 7px 6px;
+      text-align: center;
     }
-    .card h3 {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .list-row {
-      padding: 6px 0;
-      border-top: 1px solid rgba(36, 48, 71, 0.5);
+    .kpi-val { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+    .kpi-lbl { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+    .section-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 8px;
     }
-    .list-row:first-of-type { border-top: none; padding-top: 0; }
-    .hop-tag {
+    .section-card h3 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-row {
+      padding: 8px 9px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.12s;
+    }
+    .item-row.clickable { cursor: pointer; }
+    .item-row.clickable:hover { border-color: var(--border-strong); background: var(--surface-elevated); }
+    .hop-badge {
       font-family: var(--mono);
       font-size: 10px;
-      padding: 1px 5px;
+      font-weight: 600;
+      padding: 1px 6px;
       border-radius: 4px;
       margin-right: 6px;
     }
-    .hop-1 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .hop-2 { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
-    .hop-3 { background: rgba(167, 139, 250, 0.2); color: #c4b5fd; }
-    .code-box {
+    .hop-1 { background: var(--amber-soft); color: #fbbf24; }
+    .hop-2 { background: var(--accent-soft); color: #38bdf8; }
+    .hop-3 { background: var(--violet-soft); color: #c4b5fd; }
+
+    /* Forms & Code */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 11.5px; font-weight: 500; color: var(--text-secondary); }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+    .code-panel {
       font-family: var(--mono);
-      font-size: 11px;
-      background: #070a0f;
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #060608;
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 9px;
+      border-radius: 8px;
+      padding: 10px 12px;
       color: #a5f3fc;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
     }
-    .form-group {
+    ul.report-list {
+      padding-left: 16px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
+      line-height: 1.5;
+      color: var(--text-secondary);
     }
-    .form-group label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .status-msg {
-      font-size: 11.5px;
-      padding: 7px 10px;
-      border-radius: 6px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #6ee7b7;
+    .toast {
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
       display: none;
     }
-    .status-msg.err {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fda4af;
+    .toast.ok { display: block; background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+    .toast.err { display: block; background: var(--rose-soft); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
-    ul.clean { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
-    ul.clean li { line-height: 1.4; color: #d5dfef; }
-    .muted { color: var(--muted); }
+    .muted { color: var(--text-muted); font-size: 12px; }
+
+    /* SVG Node Card styles */
+    .graph-node { cursor: pointer; transition: opacity 0.2s; }
+    .graph-node rect.node-bg { transition: stroke 0.15s, fill 0.15s; }
+    .graph-node:hover rect.node-bg { fill: #1d1d24; stroke: rgba(255,255,255,0.38); }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <div class="brand-dot">CP</div>
+      <div class="logo-mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04121d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/>
+          <path d="M8.5 7.5 11 15.2M15.5 7.5 13 15.2M9 6h6"/>
+        </svg>
+      </div>
       <div>
-        <h1>CodePulse</h1>
-        <span>Relate Single-File Graph Memory &amp; Blast-Radius Engine</span>
+        <div class="brand-title">
+          CodePulse
+          <span class="tag-relate">Relate .rl</span>
+        </div>
       </div>
     </div>
-    <div class="header-meta">
-      <span class="pill live" id="stat-store">data/codepulse.rl · loading...</span>
-      <span class="pill" id="stat-counts">— nodes · — edges</span>
-      <button class="btn" id="btn-reindex" title="Re-index repository AST + ADRs into data/codepulse.rl">Re-index Repo</button>
+
+    <div class="search-center">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="search-input" type="text" placeholder="Hybrid vector + graph search (e.g. lock conflict, MCP, vector)..." autocomplete="off" />
+        <span class="kbd">⌘K</span>
+      </div>
+      <div class="search-dropdown" id="search-dropdown"></div>
+    </div>
+
+    <div class="header-right">
+      <div class="store-pill" id="store-meta">
+        <span class="live-dot"></span>
+        <span>loading...</span>
+      </div>
+      <button class="btn" id="btn-reindex">Re-index</button>
     </div>
   </header>
 
   <main>
-    <!-- LEFT: Hybrid Search + Files -->
+    <!-- LEFT: Clean Repository Files -->
     <aside class="left">
-      <div class="panel-section">
-        <div class="section-title">
-          <span>Hybrid Vector + Graph Search</span>
-          <span style="color: var(--emerald); font-family: var(--mono);">64d cosine</span>
-        </div>
-        <div class="search-row">
-          <input type="text" id="search-input" placeholder="e.g. lock conflict, MCP, vector, blast..." />
-          <button class="btn primary sm" id="btn-search">Go</button>
-        </div>
-        <div class="search-results" id="search-results"></div>
-      </div>
-
-      <div class="panel-section" style="border-bottom: none; padding-bottom: 6px;">
-        <div class="section-title">
-          <span>Indexed Files (by Impact)</span>
-          <span id="file-count" style="font-family: var(--mono);">0</span>
-        </div>
+      <div class="rail-header">
+        <span class="rail-title">Repository Graph</span>
+        <span class="kbd" id="file-count">0 files</span>
       </div>
       <div class="file-list" id="file-list"></div>
     </aside>
 
-    <!-- CENTER: Interactive SVG Force Graph -->
-    <section class="canvas-wrap">
-      <div class="canvas-toolbar">
-        <div class="toolbar-group">
-          <span class="muted" style="font-size: 11px; margin-right: 4px;">Blast Hops:</span>
-          <button class="hop-btn" data-hops="1">1</button>
-          <button class="hop-btn" data-hops="2">2</button>
-          <button class="hop-btn active" data-hops="3">3</button>
+    <!-- CENTER: Spacious Interactive Layered Flow Canvas -->
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="floating-bar">
+          <span style="font-size:11px;color:var(--text-muted);padding:0 6px;">Depth</span>
+          <button class="seg-btn" data-hops="1">1 hop</button>
+          <button class="seg-btn" data-hops="2">2 hops</button>
+          <button class="seg-btn active" data-hops="3">3 hops</button>
+          <div class="divider-v"></div>
+          <button class="seg-btn active" id="btn-toggle-endpoints">Endpoints: On</button>
         </div>
-        <div class="toolbar-group">
-          <button class="btn sm" id="btn-reset-view">Reset Layout</button>
+
+        <div class="floating-bar">
+          <button class="seg-btn" id="btn-zoom-out" title="Zoom out">−</button>
+          <button class="seg-btn" id="btn-fit" title="Reset view">Fit</button>
+          <button class="seg-btn" id="btn-zoom-in" title="Zoom in">+</button>
         </div>
       </div>
 
-      <svg id="graph-svg"></svg>
-      <div class="tooltip" id="tooltip"></div>
+      <svg id="canvas-viewport"></svg>
 
-      <div class="canvas-legend">
-        <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>File</span>
-        <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>Endpoint</span>
-        <span class="legend-item"><span class="swatch" style="background:#10b981"></span>Decision (ADR)</span>
-        <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Bug</span>
-        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>AgentSession</span>
-        <span class="legend-item" style="margin-left:6px; border-left:1px solid var(--border); padding-left:10px;">
-          <span class="swatch" style="background:#f43f5e; box-shadow:0 0 6px #f43f5e;"></span>Target ·
-          <span class="swatch" style="background:#f59e0b;"></span>Hop 1 ·
-          <span class="swatch" style="background:#38bdf8;"></span>Hop 2+
-        </span>
+      <div class="stage-footer">
+        <div class="legend-bar">
+          <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span>Target</span>
+          <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>Hop 1 Direct</span>
+          <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Hop 2+ Transitive</span>
+          <span class="legend-item"><span class="swatch" style="background:#10b981"></span>ADR Decision</span>
+          <span class="legend-item"><span class="swatch" style="background:#fb7185"></span>Historical Bug</span>
+          <span class="legend-item"><span class="swatch" style="background:#a78bfa"></span>API Endpoints</span>
+        </div>
+        <div class="legend-bar" style="color:var(--text-muted)">
+          Click any file node to trace · Scroll to zoom · Drag canvas to pan
+        </div>
       </div>
     </section>
 
     <!-- RIGHT: Inspector -->
     <aside class="right">
       <div class="tabs">
-        <div class="tab active" data-tab="blast">Blast Radius</div>
+        <div class="tab active" data-tab="blast">Impact</div>
         <div class="tab" data-tab="ai">Pre-Flight AI</div>
         <div class="tab" data-tab="write">+ Memory</div>
         <div class="tab" data-tab="cypher">Cypher 25</div>
       </div>
 
-      <!-- TAB 1: Blast Radius -->
+      <!-- TAB 1: Impact / Blast Radius -->
       <div class="tab-pane active" id="pane-blast">
-        <div class="risk-banner" id="risk-banner">
-          <div>
-            <div style="font-family: var(--mono); font-size: 12px; font-weight: 700;" id="target-path">Select a file</div>
-            <div class="muted" style="font-size: 11.5px; margin-top: 3px;" id="target-summary">Click any File node on the left or in the graph to trace its multi-hop blast radius.</div>
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-path" id="target-path">Select a file</div>
+              <div class="hero-sub" id="target-summary">Pick any module to inspect its Relate blast radius.</div>
+            </div>
+            <div class="score-pill score-LOW" id="risk-badge">
+              <div style="font-size:18px;font-weight:700;line-height:1" id="risk-score">—</div>
+              <div style="font-size:9px;margin-top:3px;letter-spacing:0.06em" id="risk-level">READY</div>
+            </div>
           </div>
-          <div class="risk-score-box risk-LOW" id="risk-badge">
-            <span style="font-size: 18px;" id="risk-score">—</span>
-            <span style="font-size: 9px;" id="risk-level">READY</span>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-val" id="kpi-deps">0</div><div class="kpi-lbl">Dependents</div></div>
+            <div class="kpi"><div class="kpi-val" id="kpi-eps">0</div><div class="kpi-lbl">Endpoints</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--emerald)" id="kpi-adrs">0</div><div class="kpi-lbl">ADRs</div></div>
+            <div class="kpi"><div class="kpi-val" style="color:var(--rose)" id="kpi-bugs">0</div><div class="kpi-lbl">Bugs</div></div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Impacted Dependents <span id="cnt-impacted">0</span></h3>
-          <div id="list-impacted" class="muted">No file selected.</div>
+        <div class="section-card">
+          <h3>Impacted Dependents <span id="cnt-impacted" class="muted">0</span></h3>
+          <div id="list-impacted" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
 
-        <div class="card">
-          <h3>Impacted API Endpoints <span id="cnt-endpoints">0</span></h3>
-          <div id="list-endpoints" class="muted">None in blast zone.</div>
+        <div class="section-card">
+          <h3>Governing Decisions (ADRs) <span id="cnt-adrs" class="muted">0</span></h3>
+          <div id="list-adrs" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
 
-        <div class="card">
-          <h3>Governing Decisions (ADRs) <span id="cnt-adrs">0</span></h3>
-          <div id="list-adrs" class="muted">None linked.</div>
+        <div class="section-card">
+          <h3>Historical Bugs in Zone <span id="cnt-bugs" class="muted">0</span></h3>
+          <div id="list-bugs" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
 
-        <div class="card">
-          <h3>Historical Bugs in Zone <span id="cnt-bugs">0</span></h3>
-          <div id="list-bugs" class="muted">None recorded.</div>
-        </div>
-
-        <div class="card">
-          <h3>Vector-Similar ADRs &amp; Bugs <span style="color:var(--emerald)">cosine</span></h3>
-          <div id="list-semantic" class="muted">Select a file to run hybrid vector lookup.</div>
+        <div class="section-card">
+          <h3>Vector-Similar Memory <span style="color:var(--emerald);font-family:var(--mono);font-size:10px;">cosine 64d</span></h3>
+          <div id="list-semantic" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
 
-      <!-- TAB 2: Pre-Flight AI (Gemini + Offline Relate fallback) -->
+      <!-- TAB 2: Pre-Flight AI -->
       <div class="tab-pane" id="pane-ai">
-        <div class="form-group">
-          <label>Proposed Change (optional context)</label>
-          <textarea id="change-desc" rows="3" placeholder="e.g. Change Relate connection pooling or alter VECTOR_DIM from 64 to 128..."></textarea>
+        <div class="field">
+          <label>Describe proposed change (optional)</label>
+          <textarea id="change-desc" rows="3" placeholder="e.g. Refactor Relate connection lock or change VECTOR_DIM to 128..."></textarea>
         </div>
-        <div class="form-group">
-          <label>Gemini API Key (optional — leave blank for offline Relate report)</label>
+        <div class="field">
+          <label>Gemini API Key <span class="muted">(optional — offline Relate mode if blank)</span></label>
           <input type="password" id="gemini-key" placeholder="AIza... (never stored on disk)" />
         </div>
-        <button class="btn primary" id="btn-risk-report">Generate Pre-Flight Risk Report</button>
+        <button class="btn primary" id="btn-risk-report" style="width:100%;height:36px;">Generate Pre-Flight Risk Report</button>
 
-        <div id="ai-report-output" style="display:none; flex-direction:column; gap:10px;">
-          <div class="card">
-            <h3>Executive Summary <span id="ai-mode-badge" style="color:var(--accent)"></span></h3>
-            <p id="ai-summary" style="line-height: 1.45;"></p>
-            <p id="ai-note" class="muted" style="font-size: 11px; margin-top: 6px;"></p>
+        <div id="ai-report-output" style="display:none;flex-direction:column;gap:12px;">
+          <div class="section-card">
+            <h3>Executive Summary <span id="ai-mode-badge" style="color:var(--accent);font-family:var(--mono);font-size:10px;"></span></h3>
+            <p id="ai-summary" style="line-height:1.55;color:var(--text);"></p>
+            <p id="ai-note" class="muted" style="font-size:11px;margin-top:4px;"></p>
           </div>
-          <div class="card">
+          <div class="section-card">
             <h3>Key Architectural Warnings</h3>
-            <ul class="clean" id="ai-warnings"></ul>
+            <ul class="report-list" id="ai-warnings"></ul>
           </div>
-          <div class="card">
-            <h3>Pre-Merge Checklist</h3>
-            <ul class="clean" id="ai-checklist"></ul>
+          <div class="section-card">
+            <h3>Pre-Merge Verification Checklist</h3>
+            <ul class="report-list" id="ai-checklist"></ul>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: Record Memory (Transactional Write to Relate) -->
+      <!-- TAB 3: Transactional Memory Write -->
       <div class="tab-pane" id="pane-write">
-        <div class="muted" style="font-size:11.5px; line-height:1.4;">
-          Write directly into <code style="color:var(--accent)">data/codepulse.rl</code> inside an ACID Relate transaction. New nodes &amp; edges appear immediately on the graph.
-        </div>
-        <div class="form-group">
+        <p class="muted" style="line-height:1.5;">
+          Persist a new architectural decision or regression directly into <code class="inline">data/codepulse.rl</code> inside an ACID Relate transaction.
+        </p>
+        <div class="field">
           <label>Memory Type</label>
           <select id="mem-type">
             <option value="decision">Architectural Decision (ADR)</option>
             <option value="bug">Bug / Regression</option>
           </select>
         </div>
-        <div class="form-group">
+        <div class="field">
           <label>Title</label>
-          <input type="text" id="mem-title" placeholder="e.g. Keep Relate single-file store under 10MB" />
+          <input type="text" id="mem-title" placeholder="e.g. Keep .rl bundle under 10MB for git portability" />
         </div>
-        <div class="form-group">
+        <div class="field">
           <label>Summary / Root Cause</label>
-          <textarea id="mem-summary" rows="3" placeholder="Why this constraint matters or what caused the bug..."></textarea>
+          <textarea id="mem-summary" rows="3" placeholder="Explain the architectural constraint or failure mode..."></textarea>
         </div>
-        <div class="form-group">
-          <label>Linked Target File</label>
+        <div class="field">
+          <label>Target File</label>
           <select id="mem-file"></select>
         </div>
-        <button class="btn primary" id="btn-save-mem">Commit Transaction to Relate (.rl)</button>
-        <div class="status-msg" id="write-status"></div>
+        <button class="btn primary" id="btn-save-mem" style="width:100%;height:36px;">Commit to Relate (.rl)</button>
+        <div class="toast" id="write-status"></div>
       </div>
 
-      <!-- TAB 4: Cypher 25 Inspector & Playground -->
+      <!-- TAB 4: Cypher 25 -->
       <div class="tab-pane" id="pane-cypher">
-        <div class="card">
-          <h3>Last Executed Blast-Radius Cypher</h3>
-          <div class="code-box" id="last-cypher">Select a file to inspect its Cypher 25 traversal query.</div>
+        <div class="section-card">
+          <h3>Last Executed Blast-Radius Query</h3>
+          <div class="code-panel" id="last-cypher">Select a file to inspect its Cypher 25 query.</div>
         </div>
 
-        <div class="form-group">
-          <label>Interactive Read-Only Cypher 25 Playground</label>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
-            <button class="btn sm preset-cypher" data-q="MATCH (f:File)<-[:IMPORTS]-(c:File) RETURN f.path AS file, count(c) AS inbound_deps ORDER BY inbound_deps DESC">Most Depended Files</button>
-            <button class="btn sm preset-cypher" data-q="MATCH (d:Decision)-[:GOVERNS]->(f:File) RETURN d.id AS adr, d.title AS title, collect(f.name) AS files">All ADRs</button>
-            <button class="btn sm preset-cypher" data-q="MATCH (b:Bug)-[:AFFECTS]->(f:File) RETURN b.id AS bug, b.severity AS sev, b.title AS title, f.path AS file">All Bugs</button>
+        <div class="field">
+          <label>Read-Only Cypher 25 Playground</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (f:File)<-[:IMPORTS]-(c:File) RETURN f.path AS file, count(c) AS dependents ORDER BY dependents DESC">Top Impacted</button>
+            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (d:Decision)-[:GOVERNS]->(f:File) RETURN d.id AS adr, d.title AS title, collect(f.name) AS files">All ADRs</button>
+            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (b:Bug)-[:AFFECTS]->(f:File) RETURN b.id AS bug, b.severity AS severity, b.title AS title, f.name AS file">All Bugs</button>
           </div>
-          <textarea id="cypher-input" rows="4" style="font-family:var(--mono); font-size:11.5px;">MATCH (n) RETURN labels(n)[0] AS label, count(n) AS total ORDER BY total DESC</textarea>
+          <textarea id="cypher-input" rows="4" style="font-family:var(--mono);font-size:11.5px;">MATCH (n) RETURN labels(n)[0] AS label, count(n) AS total ORDER BY total DESC</textarea>
         </div>
-        <button class="btn primary" id="btn-run-cypher">Run Read-Only Cypher</button>
-        <div class="code-box" id="cypher-output" style="color:#d1fae5;">Results will appear here...</div>
+        <button class="btn primary" id="btn-run-cypher" style="width:100%;height:36px;">Run Read-Only Cypher</button>
+        <div class="code-panel" id="cypher-output" style="color:#a7f3d0;">Results appear here...</div>
       </div>
     </aside>
   </main>
@@ -693,33 +851,25 @@
   <script>
     const STATE = {
       files: [],
-      graph: { nodes: [], edges: [] },
       selectedFile: null,
       maxHops: 3,
+      showEndpoints: true,
       blast: null,
-      simNodes: [],
-      simEdges: [],
-      animFrame: null,
-    };
-
-    const LABEL_COLORS = {
-      File: "#38bdf8",
-      Endpoint: "#a78bfa",
-      Decision: "#10b981",
-      Bug: "#f43f5e",
-      AgentSession: "#f59e0b",
-      Symbol: "#64748b",
+      panX: 0,
+      panY: 0,
+      scale: 1,
     };
 
     const $ = (id) => document.getElementById(id);
 
-    function formatInline(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function formatInline(s) {
+      return esc(s)
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/`([^`]+)`/g, '<code style="font-family:var(--mono);font-size:11px;color:#7dd3fc;background:#111827;padding:1px 4px;border-radius:3px">$1</code>');
+        .replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
     }
 
     async function api(url, opts = {}) {
@@ -735,28 +885,19 @@
     }
 
     async function loadAll() {
-      const [stats, files, graph] = await Promise.all([
-        api("/api/stats"),
-        api("/api/files"),
-        api("/api/graph"),
-      ]);
+      const [stats, files] = await Promise.all([api("/api/stats"), api("/api/files")]);
       STATE.files = files;
-      STATE.graph = graph;
-
-      $("stat-store").textContent = `${stats.db_path} · ${stats.size_kb || 0} KB`;
-      $("stat-counts").textContent = `${stats.total_nodes} nodes · ${stats.total_relationships} edges`;
-      $("file-count").textContent = files.length;
+      $("store-meta").innerHTML = `<span class="live-dot"></span><span>${esc(stats.db_path)} · ${stats.size_kb || 0} KB · ${stats.total_nodes}n / ${stats.total_relationships}e</span>`;
+      $("file-count").textContent = `${files.length} files`;
 
       renderFileList();
       populateFileSelect();
-      initGraphLayout();
 
       if (!STATE.selectedFile && files.length > 0) {
-        // Default to the highest-impact core module for immediate visual wow
         const preferred = files.find((f) => f.path.endsWith("graph_store.py")) || files[0];
-        selectFile(preferred.path);
+        await selectFile(preferred.path);
       } else if (STATE.selectedFile) {
-        selectFile(STATE.selectedFile);
+        await selectFile(STATE.selectedFile);
       }
     }
 
@@ -764,19 +905,25 @@
       const wrap = $("file-list");
       wrap.innerHTML = "";
       for (const f of STATE.files) {
-        const div = document.createElement("div");
-        div.className = "file-item" + (STATE.selectedFile === f.path ? " active" : "");
-        div.innerHTML = `
-          <div class="file-name">${f.path}</div>
-          <div class="file-badges">
-            <span class="badge">${f.language}</span>
-            ${f.dependents ? `<span class="badge deps">${f.dependents} deps</span>` : ""}
-            ${f.decisions ? `<span class="badge adr">${f.decisions} ADR</span>` : ""}
-            ${f.bugs ? `<span class="badge bug">${f.bugs} bug</span>` : ""}
+        const parts = f.path.split("/");
+        const base = parts.pop();
+        const dir = parts.join("/") || ".";
+        const row = document.createElement("div");
+        row.className = "file-row" + (STATE.selectedFile === f.path ? " active" : "");
+        row.innerHTML = `
+          <div class="file-row-top">
+            <span class="file-basename">${esc(base)}</span>
+            ${f.dependents ? `<span class="impact-pill ${f.dependents >= 3 ? 'hot' : ''}">${f.dependents} deps</span>` : ""}
           </div>
+          <div class="file-dir">${esc(dir)}</div>
+          ${(f.decisions || f.bugs) ? `
+            <div class="file-dots">
+              ${f.decisions ? `<span><span class="mini-dot" style="background:var(--emerald)"></span> ${f.decisions} ADR</span>` : ""}
+              ${f.bugs ? `<span><span class="mini-dot" style="background:var(--rose)"></span> ${f.bugs} bug</span>` : ""}
+            </div>` : ""}
         `;
-        div.onclick = () => selectFile(f.path);
-        wrap.appendChild(div);
+        row.onclick = () => selectFile(f.path);
+        wrap.appendChild(row);
       }
     }
 
@@ -799,66 +946,60 @@
       }
       const blast = await api(`/api/blast-radius?file_path=${encodeURIComponent(path)}&max_hops=${STATE.maxHops}`);
       STATE.blast = blast;
-      renderBlastInspector(blast);
-      updateGraphHighlight();
+      renderInspector(blast);
+      renderFlowGraph(blast);
     }
 
-    function renderBlastInspector(b) {
+    function renderInspector(b) {
       $("target-path").textContent = b.target.path;
-      $("target-summary").textContent = b.target.summary || "";
+      $("target-summary").innerHTML = formatInline(b.target.summary || "");
       $("risk-score").textContent = b.risk_score;
       $("risk-level").textContent = b.risk_level;
-      const badge = $("risk-badge");
-      badge.className = `risk-score-box risk-${b.risk_level}`;
+      $("risk-badge").className = `score-pill score-${b.risk_level}`;
+
+      $("kpi-deps").textContent = b.impacted_files.length;
+      $("kpi-eps").textContent = b.impacted_endpoints.length;
+      $("kpi-adrs").textContent = b.governing_decisions.length;
+      $("kpi-bugs").textContent = b.related_bugs.length;
 
       $("cnt-impacted").textContent = b.impacted_files.length;
       $("list-impacted").innerHTML = b.impacted_files.length
         ? b.impacted_files.map((f) => `
-            <div class="list-row" style="cursor:pointer" onclick="selectFile('${f.path.replace(/'/g, "\\'")}')">
-              <div><span class="hop-tag hop-${Math.min(f.hops, 3)}">HOP ${f.hops}</span><strong style="font-family:var(--mono);font-size:11.5px">${f.path}</strong></div>
-              <div class="muted" style="font-size:11px">${f.summary || ""}</div>
+            <div class="item-row clickable" onclick="selectFile('${f.path.replace(/'/g, "\\'")}')">
+              <div><span class="hop-badge hop-${Math.min(f.hops, 3)}">HOP ${f.hops}</span><span style="font-family:var(--mono);font-size:11.5px;font-weight:500;">${esc(f.path)}</span></div>
+              <div class="muted" style="font-size:11.5px;">${formatInline(f.summary || "")}</div>
             </div>
           `).join("")
         : `<span class="muted">No upstream dependents within ${b.max_hops} hops.</span>`;
 
-      $("cnt-endpoints").textContent = b.impacted_endpoints.length;
-      $("list-endpoints").innerHTML = b.impacted_endpoints.length
-        ? b.impacted_endpoints.map((e) => `
-            <div class="list-row">
-              <div style="font-family:var(--mono);font-size:11.5px;color:var(--violet)">${e.method} ${e.route}</div>
-              <div class="muted" style="font-size:11px">${e.file_path} → ${e.handler}()</div>
-            </div>
-          `).join("")
-        : `<span class="muted">No exposed endpoints in blast zone.</span>`;
-
       $("cnt-adrs").textContent = b.governing_decisions.length;
       $("list-adrs").innerHTML = b.governing_decisions.length
         ? b.governing_decisions.map((d) => `
-            <div class="list-row">
-              <div style="color:var(--emerald);font-weight:600">${d.id}: ${d.title}</div>
-              <div class="muted" style="font-size:11px">${d.summary}</div>
+            <div class="item-row">
+              <div style="color:var(--emerald);font-weight:600;font-size:12px;">${esc(d.id)} · ${esc(d.title)}</div>
+              <div class="muted" style="font-size:11.5px;line-height:1.4;">${formatInline(d.summary)}</div>
             </div>
           `).join("")
-        : `<span class="muted">No ADRs directly govern this blast zone.</span>`;
+        : `<span class="muted">No ADRs directly govern this zone.</span>`;
 
       $("cnt-bugs").textContent = b.related_bugs.length;
       $("list-bugs").innerHTML = b.related_bugs.length
         ? b.related_bugs.map((bug) => `
-            <div class="list-row">
-              <div style="color:var(--rose);font-weight:600">${bug.id} [${bug.severity}]: ${bug.title}</div>
-              <div class="muted" style="font-size:11px">${bug.root_cause}</div>
+            <div class="item-row">
+              <div style="color:#fb7185;font-weight:600;font-size:12px;">${esc(bug.id)} [${esc(bug.severity)}] · ${esc(bug.title)}</div>
+              <div class="muted" style="font-size:11.5px;line-height:1.4;">${formatInline(bug.root_cause)}</div>
             </div>
           `).join("")
         : `<span class="muted">No historical bugs linked.</span>`;
 
       $("list-semantic").innerHTML = b.semantic_matches.length
         ? b.semantic_matches.map((m) => `
-            <div class="list-row">
-              <div style="display:flex;justify-content:space-between;gap:6px">
-                <strong>${m.id}: ${m.title}</strong>
-                <span class="sim-score">${m.similarity.toFixed(3)}</span>
+            <div class="item-row">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                <span style="font-weight:500;font-size:12px;">${esc(m.id)} · ${esc(m.title)}</span>
+                <span style="font-family:var(--mono);font-size:10.5px;color:var(--emerald);flex-shrink:0;">${m.similarity.toFixed(3)}</span>
               </div>
-              <div class="muted" style="font-size:11px">${m.summary}</div>
+              <div class="muted" style="font-size:11px;">${formatInline(m.summary)}</div>
             </div>
           `).join("")
         : `<span class="muted">No vector matches above threshold.</span>`;
@@ -866,36 +1007,270 @@
       $("last-cypher").textContent = b.cypher_executed;
     }
 
-    // Hybrid Search
-    async function runSearch() {
-      const q = $("search-input").value.trim();
-      if (!q) { $("search-results").innerHTML = ""; return; }
-      const data = await api(`/api/search?q=${encodeURIComponent(q)}&limit=6`);
-      const box = $("search-results");
-      box.innerHTML = data.results.map((r) => `
-        <div class="hit-card" data-path="${r.path}" data-label="${r.label}">
-          <div class="hit-top">
-            <span class="hit-title"><span style="color:${LABEL_COLORS[r.label] || '#fff'}">[${r.label}]</span> ${r.title}</span>
-            <span class="sim-score">${r.similarity.toFixed(3)}</span>
-          </div>
-          <div class="hit-sub">${r.summary || r.path}</div>
-        </div>
+    // Crisp Layered Causal Flow Graph (Zero Overlapping Nodes!)
+    function renderFlowGraph(b) {
+      const svg = $("canvas-viewport");
+      const rect = svg.getBoundingClientRect();
+      const W = rect.width || 800;
+      const H = rect.height || 620;
+
+      // Build structured columns:
+      // Col 0: Governing ADRs & Historical Bugs (Context & Constraints)
+      // Col 1: Target File (Centerpiece)
+      // Col 2: Hop 1 Direct Dependents
+      // Col 3: Hop 2+ Transitive Dependents & Grouped API Surface (if enabled)
+      const col0 = [
+        ...b.governing_decisions.map((d) => ({
+          id: d.id, kind: "Decision", title: d.id, sub: d.title, accent: "#10b981", pill: "ADR", clickable: false,
+        })),
+        ...b.related_bugs.map((bug) => ({
+          id: bug.id, kind: "Bug", title: bug.id, sub: bug.title, accent: "#f43f5e", pill: bug.severity, clickable: false,
+        })),
+      ];
+
+      const col1 = [{
+        id: b.target.id,
+        kind: "Target",
+        title: b.target.name,
+        sub: b.target.path,
+        accent: "#f43f5e",
+        pill: "TARGET",
+        path: b.target.path,
+        clickable: true,
+        hero: true,
+      }];
+
+      const hop1 = b.impacted_files.filter((f) => f.hops === 1).map((f) => ({
+        id: f.id, kind: "Hop1", title: f.name, sub: f.path, accent: "#f59e0b", pill: "HOP 1", path: f.path, clickable: true,
+      }));
+
+      const hop2 = b.impacted_files.filter((f) => f.hops >= 2).map((f) => ({
+        id: f.id, kind: "Hop2", title: f.name, sub: f.path, accent: "#38bdf8", pill: `HOP ${f.hops}`, path: f.path, clickable: true,
+      }));
+
+      if (STATE.showEndpoints && b.impacted_endpoints.length > 0) {
+        const preview = b.impacted_endpoints.slice(0, 3).map((e) => `${e.method} ${e.route}`).join(", ");
+        const extra = b.impacted_endpoints.length > 3 ? ` +${b.impacted_endpoints.length - 3} more` : "";
+        hop2.push({
+          id: "GROUP:ENDPOINTS",
+          kind: "Endpoints",
+          title: `${b.impacted_endpoints.length} API Endpoints`,
+          sub: preview + extra,
+          accent: "#a78bfa",
+          pill: "REST API",
+          clickable: false,
+        });
+      }
+
+      const columns = [
+        { label: "CONSTRAINTS & MEMORY", items: col0 },
+        { label: "TARGET MODULE", items: col1 },
+        { label: "HOP 1 · DIRECT CALLERS", items: hop1 },
+        { label: "HOP 2+ & API SURFACE", items: hop2 },
+      ].filter((c) => c.items.length > 0);
+
+      const CARD_W = 216;
+      const CARD_H = 62;
+      const COL_GAP = 86;
+      const ROW_GAP = 22;
+
+      const totalW = columns.length * CARD_W + (columns.length - 1) * COL_GAP;
+      const maxRows = Math.max(...columns.map((c) => c.items.length), 1);
+      const totalH = maxRows * CARD_H + (maxRows - 1) * ROW_GAP;
+
+      const startX = -totalW / 2;
+
+      const nodePos = new Map();
+      const placedCols = columns.map((col, ci) => {
+        const x = startX + ci * (CARD_W + COL_GAP);
+        const colH = col.items.length * CARD_H + (col.items.length - 1) * ROW_GAP;
+        const startY = -colH / 2;
+        const nodes = col.items.map((item, ri) => {
+          const y = startY + ri * (CARD_H + ROW_GAP);
+          const placed = { ...item, x, y, w: CARD_W, h: CARD_H };
+          nodePos.set(item.id, placed);
+          return placed;
+        });
+        return { label: col.label, x, topY: startY - 28, nodes };
+      });
+
+      // Build clean semantic Bézier edges
+      const targetNode = nodePos.get(b.target.id);
+      const edges = [];
+      for (const n of col0) {
+        const src = nodePos.get(n.id);
+        if (src && targetNode) {
+          edges.push({ src, dst: targetNode, color: n.accent, label: n.kind === "Decision" ? "GOVERNS" : "AFFECTS" });
+        }
+      }
+      for (const n of hop1) {
+        const dst = nodePos.get(n.id);
+        if (targetNode && dst) {
+          edges.push({ src: targetNode, dst, color: "#f59e0b", label: "IMPACTS" });
+        }
+      }
+      const serverNode = hop1.find((n) => n.path && n.path.endsWith("server.py"));
+      const hop1Anchor = (serverNode && nodePos.get(serverNode.id)) || (hop1[0] && nodePos.get(hop1[0].id)) || targetNode;
+      for (const n of hop2) {
+        const dst = nodePos.get(n.id);
+        if (hop1Anchor && dst) {
+          edges.push({ src: hop1Anchor, dst, color: n.accent, label: n.kind === "Endpoints" ? "EXPOSES" : "RIPPLE" });
+        }
+      }
+
+      // Auto-fit scale cleanly inside viewport
+      const padX = 70, padY = 120;
+      const fitScale = Math.min(1, (W - padX * 2) / Math.max(totalW, 1), (H - padY * 2) / Math.max(totalH + 60, 1));
+      STATE.scale = Math.max(0.55, Math.min(1.05, fitScale));
+      STATE.panX = W / 2;
+      STATE.panY = H / 2 + 8;
+
+      const trunc = (str, n) => (str.length > n ? str.slice(0, n - 1) + "…" : str);
+
+      const edgesSvg = edges.map((e) => {
+        const x1 = e.src.x + e.src.w;
+        const y1 = e.src.y + e.src.h / 2;
+        const x2 = e.dst.x;
+        const y2 = e.dst.y + e.dst.h / 2;
+        const dx = Math.max(40, (x2 - x1) * 0.5);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        return `<path d="${d}" fill="none" stroke="${e.color}" stroke-opacity="0.45" stroke-width="1.8" />`;
+      }).join("");
+
+      const colHeadersSvg = placedCols.map((c) => `
+        <text x="${c.x + 2}" y="${-totalH / 2 - 22}" fill="#71717a" font-size="10" font-weight="600" letter-spacing="0.08em" font-family="Inter, sans-serif">${esc(c.label)}</text>
       `).join("");
-      box.querySelectorAll(".hit-card").forEach((el) => {
+
+      const nodesSvg = placedCols.flatMap((c) => c.nodes).map((n) => {
+        const stroke = n.hero ? "#f43f5e" : "rgba(255,255,255,0.12)";
+        const strokeW = n.hero ? 1.8 : 1;
+        const bg = n.hero ? "#1a1218" : "#141419";
+        return `
+          <g class="graph-node" data-path="${n.path ? esc(n.path) : ""}" transform="translate(${n.x}, ${n.y})">
+            <rect class="node-bg" width="${n.w}" height="${n.h}" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="${strokeW}" />
+            <rect x="0" y="10" width="3.5" height="${n.h - 20}" rx="2" fill="${n.accent}" />
+            <text x="14" y="25" fill="#f4f4f5" font-size="12.5" font-weight="600" font-family="JetBrains Mono, monospace">${esc(trunc(n.title, 20))}</text>
+            <text x="14" y="45" fill="#71717a" font-size="10.5" font-family="Inter, sans-serif">${esc(trunc(n.sub, 30))}</text>
+            <rect x="${n.w - 60}" y="11" width="49" height="17" rx="4" fill="${n.accent}" fill-opacity="0.14" />
+            <text x="${n.w - 35.5}" y="22.5" text-anchor="middle" fill="${n.accent}" font-size="9" font-weight="600" font-family="JetBrains Mono, monospace">${esc(n.pill)}</text>
+          </g>
+        `;
+      }).join("");
+
+      svg.innerHTML = `
+        <g id="viewport-transform" transform="translate(${STATE.panX}, ${STATE.panY}) scale(${STATE.scale})">
+          ${colHeadersSvg}
+          ${edgesSvg}
+          ${nodesSvg}
+        </g>
+      `;
+
+      svg.querySelectorAll(".graph-node").forEach((el) => {
+        const p = el.getAttribute("data-path");
+        if (p) el.onclick = () => selectFile(p);
+      });
+    }
+
+    function applyTransform() {
+      const g = document.getElementById("viewport-transform");
+      if (g) g.setAttribute("transform", `translate(${STATE.panX}, ${STATE.panY}) scale(${STATE.scale})`);
+    }
+
+    // Pan & Zoom controls on SVG
+    (() => {
+      const svg = $("canvas-viewport");
+      let panning = false, sx = 0, sy = 0;
+      svg.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".graph-node")) return;
+        panning = true;
+        sx = e.clientX - STATE.panX;
+        sy = e.clientY - STATE.panY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!panning) return;
+        STATE.panX = e.clientX - sx;
+        STATE.panY = e.clientY - sy;
+        applyTransform();
+      });
+      window.addEventListener("mouseup", () => { panning = false; });
+      svg.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.08 : 0.92;
+        STATE.scale = Math.max(0.35, Math.min(2.0, STATE.scale * factor));
+        applyTransform();
+      }, { passive: false });
+    })();
+
+    $("btn-zoom-in").onclick = () => { STATE.scale = Math.min(2.0, STATE.scale * 1.15); applyTransform(); };
+    $("btn-zoom-out").onclick = () => { STATE.scale = Math.max(0.35, STATE.scale * 0.85); applyTransform(); };
+    $("btn-fit").onclick = () => { if (STATE.blast) renderFlowGraph(STATE.blast); };
+    $("btn-toggle-endpoints").onclick = () => {
+      STATE.showEndpoints = !STATE.showEndpoints;
+      $("btn-toggle-endpoints").textContent = `Endpoints: ${STATE.showEndpoints ? "On" : "Off"}`;
+      $("btn-toggle-endpoints").classList.toggle("active", STATE.showEndpoints);
+      if (STATE.blast) renderFlowGraph(STATE.blast);
+    };
+
+    // Hop depth selector
+    document.querySelectorAll("[data-hops]").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-hops]").forEach((x) => x.classList.remove("active"));
+        btn.classList.add("active");
+        STATE.maxHops = Number(btn.dataset.hops);
+        if (STATE.selectedFile) selectFile(STATE.selectedFile);
+      };
+    });
+
+    // Command-style Hybrid Vector Search
+    let searchTimer = null;
+    async function runHybridSearch(q) {
+      const dd = $("search-dropdown");
+      if (!q.trim()) { dd.classList.remove("open"); return; }
+      const data = await api(`/api/search?q=${encodeURIComponent(q)}&limit=6`);
+      dd.innerHTML = `
+        <div class="search-dd-header">
+          <span>Relate Hybrid Vector + Graph Results</span>
+          <span style="font-family:var(--mono);color:var(--emerald)">vector.similarity.cosine</span>
+        </div>
+        ${data.results.map((r) => `
+          <div class="hit-row" data-path="${esc(r.path)}" data-label="${esc(r.label)}">
+            <div class="hit-top">
+              <span class="hit-name"><span class="kbd">${esc(r.label)}</span> ${esc(r.title)}</span>
+              <span class="hit-score">${r.similarity.toFixed(3)}</span>
+            </div>
+            <div class="hit-desc">${esc(r.summary || r.path)}</div>
+          </div>
+        `).join("")}
+      `;
+      dd.classList.add("open");
+      dd.querySelectorAll(".hit-row").forEach((el) => {
         el.onclick = () => {
-          if (el.dataset.label === "File") selectFile(el.dataset.path);
-          else {
-            const linked = STATE.files.find((f) => el.dataset.path && f.path === el.dataset.path);
-            if (linked) selectFile(linked.path);
-          }
+          dd.classList.remove("open");
+          const p = el.dataset.path;
+          if (STATE.files.some((f) => f.path === p)) selectFile(p);
         };
       });
     }
 
-    $("btn-search").onclick = runSearch;
-    $("search-input").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+    $("search-input").addEventListener("input", (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => runHybridSearch(e.target.value), 160);
+    });
+    $("search-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runHybridSearch(e.target.value);
+      if (e.key === "Escape") $("search-dropdown").classList.remove("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-center")) $("search-dropdown").classList.remove("open");
+    });
+    window.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("search-input").focus();
+      }
+    });
 
-    // Tabs
+    // Right Tabs
     document.querySelectorAll(".tab").forEach((t) => {
       t.onclick = () => {
         document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
@@ -905,17 +1280,7 @@
       };
     });
 
-    // Hop selector
-    document.querySelectorAll(".hop-btn").forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll(".hop-btn").forEach((x) => x.classList.remove("active"));
-        btn.classList.add("active");
-        STATE.maxHops = Number(btn.dataset.hops);
-        if (STATE.selectedFile) selectFile(STATE.selectedFile);
-      };
-    });
-
-    // Pre-Flight Risk Report
+    // Pre-Flight AI Report
     $("btn-risk-report").onclick = async () => {
       if (!STATE.selectedFile) return;
       const btn = $("btn-risk-report");
@@ -951,10 +1316,8 @@
       const summary = $("mem-summary").value.trim();
       const file = $("mem-file").value;
       const st = $("write-status");
-      st.style.display = "block";
-      st.className = "status-msg";
       if (title.length < 3 || summary.length < 5) {
-        st.className = "status-msg err";
+        st.className = "toast err";
         st.textContent = "Please provide a title (3+ chars) and summary (5+ chars).";
         return;
       }
@@ -964,31 +1327,35 @@
             method: "POST",
             body: JSON.stringify({ title, summary, target_files: [file] }),
           });
-          st.textContent = `Committed ${out.id} into data/codepulse.rl and linked to ${file}.`;
+          st.className = "toast ok";
+          st.textContent = `Committed ${out.id} into data/codepulse.rl → ${file}`;
         } else {
           const out = await api("/api/bugs", {
             method: "POST",
             body: JSON.stringify({ title, root_cause: summary, target_files: [file] }),
           });
-          st.textContent = `Committed ${out.id} into data/codepulse.rl and linked to ${file}.`;
+          st.className = "toast ok";
+          st.textContent = `Committed ${out.id} into data/codepulse.rl → ${file}`;
         }
         $("mem-title").value = "";
         $("mem-summary").value = "";
         await loadAll();
       } catch (e) {
-        st.className = "status-msg err";
+        st.className = "toast err";
         st.textContent = e.message;
       }
     };
 
-    // Cypher Playground
-    document.querySelectorAll(".preset-cypher").forEach((b) => {
-      b.onclick = () => { $("cypher-input").value = b.dataset.q; runCypher(); };
+    // Cypher 25 Playground
+    document.querySelectorAll("[data-cypher]").forEach((b) => {
+      b.onclick = () => { $("cypher-input").value = b.dataset.cypher; runCypher(); };
     });
     async function runCypher() {
-      const q = $("cypher-input").value;
       try {
-        const res = await api("/api/cypher", { method: "POST", body: JSON.stringify({ query: q }) });
+        const res = await api("/api/cypher", {
+          method: "POST",
+          body: JSON.stringify({ query: $("cypher-input").value }),
+        });
         $("cypher-output").textContent = JSON.stringify(res.rows, null, 2);
       } catch (e) {
         $("cypher-output").textContent = "Error: " + e.message;
@@ -1006,218 +1373,11 @@
         await loadAll();
       } finally {
         btn.disabled = false;
-        btn.textContent = "Re-index Repo";
+        btn.textContent = "Re-index";
       }
     };
 
-    // Lightweight Force-Directed SVG Graph (zero external CDN dependency)
-    function initGraphLayout() {
-      if (STATE.animFrame) cancelAnimationFrame(STATE.animFrame);
-      const svg = $("graph-svg");
-      const rect = svg.getBoundingClientRect();
-      const W = rect.width || 700;
-      const H = rect.height || 550;
-      const cx = W / 2, cy = H / 2;
-
-      const nodes = STATE.graph.nodes.map((n, i) => {
-        const angle = (i / Math.max(1, STATE.graph.nodes.length)) * Math.PI * 2;
-        const r = n.label === "File" ? 130 : 210;
-        return {
-          ...n,
-          x: cx + Math.cos(angle) * r + (Math.random() - 0.5) * 30,
-          y: cy + Math.sin(angle) * r + (Math.random() - 0.5) * 30,
-          vx: 0,
-          vy: 0,
-          radius: n.label === "File" ? 16 : n.label === "Decision" || n.label === "Bug" ? 13 : 10,
-        };
-      });
-      const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-      const edges = STATE.graph.edges
-        .map((e) => ({ ...e, src: nodeMap.get(e.source), dst: nodeMap.get(e.target) }))
-        .filter((e) => e.src && e.dst);
-
-      STATE.simNodes = nodes;
-      STATE.simEdges = edges;
-
-      svg.innerHTML = `
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b4d6e" />
-          </marker>
-        </defs>
-        <g id="edges-layer"></g>
-        <g id="nodes-layer"></g>
-      `;
-
-      const edgesLayer = svg.querySelector("#edges-layer");
-      const nodesLayer = svg.querySelector("#nodes-layer");
-
-      edges.forEach((e) => {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("stroke", "#2c3a54");
-        line.setAttribute("stroke-width", "1.4");
-        line.setAttribute("marker-end", "url(#arrow)");
-        edgesLayer.appendChild(line);
-        e.el = line;
-      });
-
-      let dragging = null;
-      nodes.forEach((n) => {
-        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.style.cursor = "pointer";
-
-        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        circle.setAttribute("r", n.radius);
-        circle.setAttribute("fill", LABEL_COLORS[n.label] || "#94a3b8");
-        circle.setAttribute("stroke", "#0b0e14");
-        circle.setAttribute("stroke-width", "2");
-
-        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        text.setAttribute("dy", n.radius + 13);
-        text.setAttribute("text-anchor", "middle");
-        text.setAttribute("fill", "#cbd5e1");
-        text.setAttribute("font-size", "10.5");
-        text.setAttribute("font-family", "ui-monospace, Menlo, monospace");
-        const shortName = (n.display || n.id).length > 22 ? (n.display || n.id).slice(0, 20) + "…" : (n.display || n.id);
-        text.textContent = shortName;
-
-        g.appendChild(circle);
-        g.appendChild(text);
-        nodesLayer.appendChild(g);
-        n.el = g;
-        n.circleEl = circle;
-
-        g.addEventListener("mousedown", (ev) => {
-          ev.stopPropagation();
-          dragging = n;
-          n.fx = n.x; n.fy = n.y;
-        });
-        g.addEventListener("click", () => {
-          if (n.label === "File") selectFile(n.path);
-        });
-        g.addEventListener("mouseenter", (ev) => {
-          const tip = $("tooltip");
-          tip.style.display = "block";
-          tip.innerHTML = `
-            <div style="font-weight:700;color:${LABEL_COLORS[n.label]}">[${n.label}] ${n.display}</div>
-            <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px">${n.path}</div>
-            ${n.summary ? `<div style="margin-top:4px;line-height:1.35">${n.summary}</div>` : ""}
-          `;
-        });
-        g.addEventListener("mousemove", (ev) => {
-          const bounds = svg.getBoundingClientRect();
-          $("tooltip").style.left = Math.min(bounds.width - 270, ev.clientX - bounds.left + 14) + "px";
-          $("tooltip").style.top = Math.min(bounds.height - 90, ev.clientY - bounds.top + 14) + "px";
-        });
-        g.addEventListener("mouseleave", () => { $("tooltip").style.display = "none"; });
-      });
-
-      svg.onmousemove = (ev) => {
-        if (!dragging) return;
-        const bounds = svg.getBoundingClientRect();
-        dragging.fx = ev.clientX - bounds.left;
-        dragging.fy = ev.clientY - bounds.top;
-      };
-      window.onmouseup = () => {
-        if (dragging) { dragging.fx = null; dragging.fy = null; dragging = null; }
-      };
-
-      let ticks = 0;
-      function step() {
-        ticks++;
-        const damping = 0.82;
-        for (let i = 0; i < nodes.length; i++) {
-          const a = nodes[i];
-          for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            let dx = b.x - a.x, dy = b.y - a.y;
-            let dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            const rep = 4200 / (dist * dist);
-            const fx = (dx / dist) * rep, fy = (dy / dist) * rep;
-            a.vx -= fx; a.vy -= fy;
-            b.vx += fx; b.vy += fy;
-          }
-          // Gentle center gravity
-          a.vx += (cx - a.x) * 0.008;
-          a.vy += (cy - a.y) * 0.008;
-        }
-        for (const e of edges) {
-          let dx = e.dst.x - e.src.x, dy = e.dst.y - e.src.y;
-          let dist = Math.sqrt(dx * dx + dy * dy) || 1;
-          const targetLen = 115;
-          const force = (dist - targetLen) * 0.035;
-          const fx = (dx / dist) * force, fy = (dy / dist) * force;
-          e.src.vx += fx; e.src.vy += fy;
-          e.dst.vx -= fx; e.dst.vy -= fy;
-        }
-        for (const n of nodes) {
-          if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = 0; n.vy = 0; }
-          else {
-            n.vx *= damping; n.vy *= damping;
-            n.x = Math.max(72, Math.min(W - 72, n.x + n.vx));
-            n.y = Math.max(60, Math.min(H - 64, n.y + n.vy));
-          }
-          n.el.setAttribute("transform", `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`);
-        }
-        for (const e of edges) {
-          e.el.setAttribute("x1", e.src.x.toFixed(1));
-          e.el.setAttribute("y1", e.src.y.toFixed(1));
-          e.el.setAttribute("x2", e.dst.x.toFixed(1));
-          e.el.setAttribute("y2", e.dst.y.toFixed(1));
-        }
-        if (ticks < 260 || dragging) {
-          STATE.animFrame = requestAnimationFrame(step);
-        }
-      }
-      step();
-      updateGraphHighlight();
-    }
-
-    function updateGraphHighlight() {
-      if (!STATE.blast || !STATE.simNodes.length) return;
-      const targetId = STATE.blast.target.id;
-      const hopMap = new Map();
-      hopMap.set(targetId, 0);
-      for (const f of STATE.blast.impacted_files) hopMap.set(f.id, f.hops);
-
-      const activeIds = new Set([
-        targetId,
-        ...STATE.blast.impacted_files.map((x) => x.id),
-        ...STATE.blast.impacted_endpoints.map((x) => x.id),
-        ...STATE.blast.governing_decisions.map((x) => x.id),
-        ...STATE.blast.related_bugs.map((x) => x.id),
-      ]);
-
-      for (const n of STATE.simNodes) {
-        const inZone = activeIds.has(n.id);
-        n.el.style.opacity = inZone ? "1" : "0.26";
-        if (n.id === targetId) {
-          n.circleEl.setAttribute("fill", "#f43f5e");
-          n.circleEl.setAttribute("stroke", "#fff");
-          n.circleEl.setAttribute("stroke-width", "3");
-        } else if (hopMap.has(n.id)) {
-          const h = hopMap.get(n.id);
-          n.circleEl.setAttribute("fill", h === 1 ? "#f59e0b" : "#38bdf8");
-          n.circleEl.setAttribute("stroke", "#fff");
-          n.circleEl.setAttribute("stroke-width", "2.2");
-        } else {
-          n.circleEl.setAttribute("fill", LABEL_COLORS[n.label] || "#94a3b8");
-          n.circleEl.setAttribute("stroke", "#0b0e14");
-          n.circleEl.setAttribute("stroke-width", "2");
-        }
-      }
-
-      for (const e of STATE.simEdges) {
-        const lit = activeIds.has(e.source) && activeIds.has(e.target);
-        e.el.setAttribute("stroke", lit ? "#38bdf8" : "#222e44");
-        e.el.setAttribute("stroke-width", lit ? "2.1" : "1.1");
-        e.el.style.opacity = lit ? "0.9" : "0.25";
-      }
-    }
-
-    $("btn-reset-view").onclick = initGraphLayout;
-    window.addEventListener("resize", () => initGraphLayout());
-
+    window.addEventListener("resize", () => { if (STATE.blast) renderFlowGraph(STATE.blast); });
     loadAll();
   </script>
 </body>
