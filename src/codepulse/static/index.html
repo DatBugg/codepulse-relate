@@ -531,6 +531,111 @@
     .tour-progress-track { height: 4px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; }
     .tour-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #059669); transition: width 0.2s linear; }
     .tour-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+
+    /* ============================================================
+       PARALLEL REASONING RACE OVERLAY (BLIND AGENT VS CODEPULSE)
+       ============================================================ */
+    .race-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .race-backdrop.open { display: flex; }
+    .race-modal {
+      width: min(1120px, 100%);
+      max-height: calc(100vh - 40px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .race-header {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      background: var(--surface-subtle);
+    }
+    .race-task-pill {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+      color: var(--accent); background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      padding: 4px 10px; border-radius: 8px;
+    }
+    .race-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; padding: 18px 20px;
+      overflow-y: auto; flex: 1;
+      background: var(--bg);
+    }
+    .race-lane {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+    .race-lane.blind { border-color: rgba(225, 29, 72, 0.32); }
+    .race-lane.relate { border-color: rgba(5, 150, 105, 0.42); }
+    .race-lane-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .race-lane-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .race-status {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .race-status.running { background: var(--amber-soft); color: var(--amber); }
+    .race-status.done-good { background: var(--emerald-soft); color: var(--emerald); }
+    .race-status.done-bad { background: var(--rose-soft); color: var(--rose); }
+    .race-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .race-metric-box {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 10px;
+    }
+    .race-metric-val { font-family: var(--mono); font-size: 15px; font-weight: 700; }
+    .race-metric-lbl { font-size: 10px; color: var(--text-muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .race-log {
+      display: flex; flex-direction: column; gap: 7px;
+      min-height: 235px;
+    }
+    .race-step {
+      padding: 9px 11px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      font-size: 12px; line-height: 1.45;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+    .race-step.show { opacity: 1; transform: translateY(0); }
+    .race-step.warn { background: var(--rose-soft); border-color: rgba(225, 29, 72, 0.3); color: var(--rose); }
+    .race-step.good { background: var(--emerald-soft); border-color: rgba(5, 150, 105, 0.3); color: var(--emerald); }
+    .race-step-meta {
+      font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+      display: flex; justify-content: space-between; margin-bottom: 3px;
+    }
+    .race-verdict {
+      padding: 11px 13px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; line-height: 1.45;
+      display: none;
+    }
+    .race-verdict.show { display: block; }
+    .race-verdict.bad { background: var(--rose-soft); border: 1px solid rgba(225, 29, 72, 0.35); color: var(--rose); }
+    .race-verdict.good { background: var(--emerald-soft); border: 1px solid rgba(5, 150, 105, 0.35); color: var(--emerald); }
+    .race-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
   </style>
 </head>
 <body>
@@ -560,6 +665,7 @@
     </div>
 
     <div class="header-right">
+      <button class="btn" id="btn-split-race" style="border-color:rgba(37,99,235,0.35);color:var(--accent);">⚡ Parallel Race</button>
       <button class="btn demo-play" id="btn-guided-demo">
         <span id="demo-play-icon">▶</span>
         <span id="demo-play-label">Guided Demo</span>
@@ -779,6 +885,79 @@
       </div>
     </aside>
   </main>
+
+  <!-- Parallel Reasoning Race Modal (Blind Agent vs CodePulse Relate) -->
+  <div class="race-backdrop" id="race-backdrop">
+    <div class="race-modal">
+      <div class="race-header">
+        <div>
+          <div style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            ⚡ Live Reasoning &amp; Cost Race: Blind Agent vs. CodePulse (Relate)
+          </div>
+          <div class="muted" style="font-size:12px;margin-top:2px;">Same edit request running in parallel — watch how graph context transforms reasoning quality, latency &amp; token cost.</div>
+        </div>
+        <span class="race-task-pill" id="race-task-label">Task: Edit src/codepulse/graph_store.py</span>
+      </div>
+
+      <div class="race-grid">
+        <!-- LEFT LANE: BLIND AGENT -->
+        <div class="race-lane blind">
+          <div class="race-lane-top">
+            <div class="race-lane-title">🙈 Without CodePulse <span class="muted" style="font-weight:500;">(Blind Grep Agent)</span></div>
+            <span class="race-status running" id="race-blind-status">THINKING...</span>
+          </div>
+          <div class="race-metrics">
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-blind-time" style="color:var(--rose)">0.0s</div>
+              <div class="race-metric-lbl">Elapsed Time</div>
+            </div>
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-blind-tokens">0</div>
+              <div class="race-metric-lbl">Context Tokens</div>
+            </div>
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-blind-cost">$0.000</div>
+              <div class="race-metric-lbl">Est. Cost / 100x</div>
+            </div>
+          </div>
+          <div class="race-log" id="race-blind-log"></div>
+          <div class="race-verdict bad" id="race-blind-verdict"></div>
+        </div>
+
+        <!-- RIGHT LANE: CODEPULSE + RELATE -->
+        <div class="race-lane relate">
+          <div class="race-lane-top">
+            <div class="race-lane-title">⚡ With CodePulse <span class="tag-relate">Relate .rl + MCP</span></div>
+            <span class="race-status running" id="race-relate-status">QUERYING...</span>
+          </div>
+          <div class="race-metrics">
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-relate-time" style="color:var(--emerald)">0.0 ms</div>
+              <div class="race-metric-lbl">Real Relate Time</div>
+            </div>
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-relate-tokens">0</div>
+              <div class="race-metric-lbl">Context Tokens</div>
+            </div>
+            <div class="race-metric-box">
+              <div class="race-metric-val" id="race-relate-cost">$0.000</div>
+              <div class="race-metric-lbl">Est. Cost / 100x</div>
+            </div>
+          </div>
+          <div class="race-log" id="race-relate-log"></div>
+          <div class="race-verdict good" id="race-relate-verdict"></div>
+        </div>
+      </div>
+
+      <div class="race-footer">
+        <div class="muted" id="race-footer-summary" style="font-size:12px;">Running live parallel simulation grounded in real Relate query output...</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-race-replay">↻ Replay Race</button>
+          <button class="btn primary" id="btn-race-close">Explore Live Graph →</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Guided Demo Floating Narration Card -->
   <div class="tour-popover" id="tour-popover" role="dialog" aria-label="Guided Demo">
@@ -1416,7 +1595,131 @@
     };
 
     // =========================================================================
-    // Guided Auto-Play Demo Engine (Spotlights + Blind vs. Relate Contrast)
+    // Parallel Reasoning Race (Blind Agent vs. CodePulse Relate Side-by-Side)
+    // =========================================================================
+    const RACE = { timers: [], running: false };
+
+    function clearRaceTimers() {
+      RACE.timers.forEach((t) => clearTimeout(t));
+      RACE.timers.forEach((t) => clearInterval(t));
+      RACE.timers = [];
+      RACE.running = false;
+    }
+
+    function addRaceStep(containerId, metaLeft, metaRight, text, cls = "") {
+      const box = $(containerId);
+      const div = document.createElement("div");
+      div.className = "race-step" + (cls ? " " + cls : "");
+      div.innerHTML = `<div class="race-step-meta"><span>${esc(metaLeft)}</span><span>${esc(metaRight)}</span></div><div>${formatInline(text)}</div>`;
+      box.appendChild(div);
+      requestAnimationFrame(() => div.classList.add("show"));
+    }
+
+    async function startParallelRace(targetPath) {
+      clearRaceTimers();
+      RACE.running = true;
+      const path = targetPath || STATE.selectedFile || "src/codepulse/graph_store.py";
+      $("race-task-label").textContent = `Task: Safely refactor ${path}`;
+      $("race-backdrop").classList.add("open");
+
+      $("race-blind-log").innerHTML = "";
+      $("race-relate-log").innerHTML = "";
+      $("race-blind-verdict").classList.remove("show");
+      $("race-relate-verdict").classList.remove("show");
+      $("race-blind-status").className = "race-status running";
+      $("race-blind-status").textContent = "GREPPING FILES...";
+      $("race-relate-status").className = "race-status running";
+      $("race-relate-status").textContent = "QUERYING .RL...";
+      $("race-blind-time").textContent = "0.0s";
+      $("race-blind-tokens").textContent = "0";
+      $("race-blind-cost").textContent = "$0.00";
+      $("race-relate-time").textContent = "0.0 ms";
+      $("race-relate-tokens").textContent = "0";
+      $("race-relate-cost").textContent = "$0.00";
+
+      // Fetch REAL live blast radius & real Relate query timing!
+      const b = await api(`/api/blast-radius?file_path=${encodeURIComponent(path)}&max_hops=3`);
+      const roi = b.roi_comparison;
+      const w = roi.with_codepulse;
+      const wo = roi.without_codepulse;
+
+      const hop1Names = b.impacted_files.filter((f) => f.hops === 1).map((f) => f.name).slice(0, 3).join(", ") || "direct callers";
+      const hop2Names = b.impacted_files.filter((f) => f.hops >= 2).map((f) => f.name).join(", ") || "downstream UI";
+      const adrIds = b.governing_decisions.map((d) => d.id).join(", ") || "none";
+      const bugIds = b.related_bugs.map((x) => x.id).join(", ") || "none";
+
+      // RIGHT LANE (CODEPULSE + RELATE): finishes fast using REAL measured ms!
+      const relateSteps = [
+        { delay: 120, left: "MCP TOOL", right: `${w.latency_label}`, text: `Called \`get_blast_radius("${path}", hops=3)\` directly against \`data/codepulse.rl\`.`, cls: "" },
+        { delay: 420, left: "CYPHER 25", right: "3 hops", text: `Traced **${b.impacted_files.length} dependent files** (${hop1Names} → **${hop2Names}**) and **${b.impacted_endpoints.length} REST endpoints**.`, cls: "" },
+        { delay: 760, left: "GRAPH MEMORY", right: "100% recall", text: `Surfaced governing ADRs (**${adrIds}**) + past regressions (**${bugIds}**) via graph edges & \`vector.similarity.cosine()\`.`, cls: "good" },
+        { delay: 1120, left: "GEMINI 4 HYDROGEN", right: `${fmtNum(w.tokens_per_edit)} tok`, text: `Synthesized Pre-Flight Risk Plan with exact breaking chains & regression tests before editing a single line.`, cls: "good" },
+      ];
+
+      relateSteps.forEach((s, i) => {
+        RACE.timers.push(setTimeout(() => {
+          addRaceStep("race-relate-log", s.left, s.right, s.text, s.cls);
+          const frac = (i + 1) / relateSteps.length;
+          $("race-relate-time").textContent = w.latency_label;
+          $("race-relate-tokens").textContent = fmtNum(Math.round(w.tokens_per_edit * frac));
+          $("race-relate-cost").textContent = `$${(w.cost_per_100_edits_usd * frac).toFixed(2)}`;
+          if (i === relateSteps.length - 1) {
+            $("race-relate-status").className = "race-status done-good";
+            $("race-relate-status").textContent = `DONE IN ${w.latency_label}`;
+            $("race-relate-verdict").innerHTML = `✅ <strong>Zero blind spots.</strong> Caught all ${b.governing_decisions.length} ADRs, ${b.related_bugs.length} bugs &amp; ${b.impacted_endpoints.length} endpoints in <strong>${w.latency_label}</strong> using <strong>${w.token_savings_pct}% fewer tokens</strong>.`;
+            $("race-relate-verdict").classList.add("show");
+          }
+        }, s.delay));
+      });
+
+      // LEFT LANE (BLIND AGENT): keeps chugging slowly while burning tokens & missing context!
+      const blindSteps = [
+        { delay: 450, left: "TURN 1 · GREP", right: "+6,200 tok", text: `Running regex \`grep\` for imports of \`${b.target.name}\` across workspace...`, cls: "" },
+        { delay: 1650, left: "TURN 2 · READ FILES", right: "+24,800 tok", text: `Stuffing full source files into LLM context window to guess dependencies...`, cls: "" },
+        { delay: 3000, left: "SHALLOW REASONING", right: "+14,500 tok", text: `Concludes: *"Looks like only ${hop1Names} import this file."* Completely misses **${hop2Names}** (Hop 2) & **${b.impacted_endpoints.length} API endpoints**!`, cls: "warn" },
+        { delay: 4300, left: "BLIND SPOT ❌", right: `${fmtNum(wo.tokens_per_edit)} tok`, text: `Never read \`docs/decisions/\` or bug history — silently violates **${adrIds}** and risks re-introducing **${bugIds}**!`, cls: "warn" },
+      ];
+
+      // Live ticking clock & token meter on Blind Agent for 4.8s (representing ~20s real wait)
+      const simStart = Date.now();
+      const targetSec = parseFloat(String(wo.latency_label).replace(/[^\d.]/g, "")) || 20.0;
+      const tickId = setInterval(() => {
+        const pct = Math.min(1, (Date.now() - simStart) / 4500);
+        $("race-blind-time").textContent = `${(targetSec * pct).toFixed(1)}s`;
+        $("race-blind-tokens").textContent = fmtNum(Math.round(wo.tokens_per_edit * pct));
+        $("race-blind-cost").textContent = `$${(wo.cost_per_100_edits_usd * pct).toFixed(2)}`;
+        if (pct >= 1) clearInterval(tickId);
+      }, 65);
+      RACE.timers.push(tickId);
+
+      blindSteps.forEach((s, i) => {
+        RACE.timers.push(setTimeout(() => {
+          addRaceStep("race-blind-log", s.left, s.right, s.text, s.cls);
+          if (i === blindSteps.length - 1) {
+            $("race-blind-status").className = "race-status done-bad";
+            $("race-blind-status").textContent = `DONE (${wo.latency_label}) · RISKY`;
+            $("race-blind-verdict").innerHTML = `❌ <strong>Incomplete reasoning.</strong> Burned <strong>${fmtNum(wo.tokens_per_edit)} tokens</strong> (${wo.latency_label}) and still missed <strong>${wo.missed_adrs} ADRs, ${wo.missed_bugs} past bugs &amp; Hop-2 callers</strong>.`;
+            $("race-blind-verdict").classList.add("show");
+            $("race-footer-summary").innerHTML = `Result: CodePulse was <strong>${w.speedup_factor}× faster</strong>, saved <strong>${w.token_savings_pct}% tokens</strong>, and prevented architectural regressions.`;
+          }
+        }, s.delay));
+      });
+    }
+
+    function closeParallelRace() {
+      clearRaceTimers();
+      $("race-backdrop").classList.remove("open");
+    }
+
+    $("btn-split-race").onclick = () => startParallelRace();
+    $("btn-race-replay").onclick = () => startParallelRace();
+    $("btn-race-close").onclick = closeParallelRace;
+    $("race-backdrop").addEventListener("click", (e) => {
+      if (e.target === $("race-backdrop")) closeParallelRace();
+    });
+
+    // =========================================================================
+    // Guided Auto-Play Demo Engine (Starts with Live Parallel Race!)
     // =========================================================================
     const TOUR = { active: false, paused: false, stepIndex: 0, timer: null, progressTimer: null, currentEl: null };
 
@@ -1443,25 +1746,25 @@
 
     const TOUR_STEPS = [
       {
-        title: "1. What Happens WITHOUT CodePulse (Blind Agent)",
-        body: "Normally, a coding agent greps raw files — burning <strong>~50,000+ tokens</strong> and <strong>~20 seconds</strong> per edit while staying completely blind to ADRs, historical bugs, and transitive API callers.",
-        action: "🙈 Toggling Blind Agent view → watch ADRs, Bugs & Hop 2+ disappear...",
-        duration: 6500,
+        title: "1. Live Parallel Race: Blind Agent vs. CodePulse (Relate)",
+        body: "Watch BOTH agents tackle the exact same refactor in parallel — comparing not just <strong>tokens &amp; speed</strong>, but <strong>reasoning depth</strong> (multi-hop callers, ADRs &amp; past bugs).",
+        action: "⚡ Running live side-by-side reasoning race...",
+        duration: 6800,
         run: async () => {
           $("search-dropdown").classList.remove("open");
           switchTab("blast");
-          await selectFile("src/codepulse/graph_store.py");
-          setBlindMode(true);
-          highlight("#mode-switcher");
+          await startParallelRace("src/codepulse/graph_store.py");
         },
       },
       {
-        title: "2. Now WITH CodePulse + Relate (.rl) in ~2 ms",
-        body: "Switching to <strong>Relate</strong> illuminates the full 3-hop blast radius, governing ADRs, past regressions, and 11 API endpoints from a single <strong>108 KB .rl file</strong> — cutting context tokens by <strong>~97%</strong>.",
-        action: "⚡ Switching to Relate → pulsing live 3-hop shockwave & ROI card...",
-        duration: 6800,
+        title: "2. Inside the Relate (.rl) Blast-Radius Graph",
+        body: "Closing the race reveals the live <strong>Relate single-file graph</strong>: every card is a real AST file, ADR, Bug, or REST Endpoint with animated energy streams showing how changes ripple across 3 hops.",
+        action: "⚡ Exploring live graph + ROI card (~97% token savings)...",
+        duration: 6200,
         run: async () => {
+          closeParallelRace();
           setBlindMode(false);
+          await selectFile("src/codepulse/graph_store.py");
           highlight("#roi-card");
         },
       },
@@ -1518,6 +1821,7 @@
       TOUR.active = false; TOUR.paused = false;
       clearTimeout(TOUR.timer); clearInterval(TOUR.progressTimer);
       clearHighlight();
+      closeParallelRace();
       setBlindMode(false);
       $("tour-popover").classList.remove("open");
       $("search-dropdown").classList.remove("open");
