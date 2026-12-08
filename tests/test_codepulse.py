@@ -90,7 +90,8 @@ def test_fastapi_endpoints_and_offline_risk_report(indexed_db: Path) -> None:
     )
     assert report_res.status_code == 200
     payload = report_res.json()
-    assert payload["report"]["mode"] == "relate-graph-offline"
+    assert payload["report"]["mode"] == "api-key-required"
+    assert payload["report"]["requires_api_key"] is True
     assert len(payload["report"]["key_warnings"]) >= 1
     assert payload["blast_radius"]["roi_comparison"]["with_codepulse"]["token_savings_pct"] > 50
 

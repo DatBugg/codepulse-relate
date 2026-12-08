@@ -15,7 +15,7 @@ from google import genai
 from google.genai import types
 
 
-def _deterministic_report(blast: dict[str, Any], change_description: str) -> dict[str, Any]:
+def _structural_only_notice(blast: dict[str, Any]) -> dict[str, Any]:
     target = blast["target"]
     impacted = blast["impacted_files"]
     endpoints = blast["impacted_endpoints"]
@@ -25,50 +25,49 @@ def _deterministic_report(blast: dict[str, Any], change_description: str) -> dic
     hop1 = [f["path"] for f in impacted if f["hops"] == 1]
     hop2 = [f["path"] for f in impacted if f["hops"] >= 2]
 
-    warnings: list[str] = []
+    structural_facts: list[str] = []
     if hop1:
-        warnings.append(
-            f"Direct breaking surface: {len(hop1)} module(s) import `{target['path']}` directly ({', '.join(hop1[:4])})."
+        structural_facts.append(
+            f"Hop 1 direct importers ({len(hop1)}): {', '.join(f'`{p}`' for p in hop1[:4])}."
         )
     if hop2:
-        warnings.append(
-            f"Transitive ripple: {len(hop2)} downstream file(s) are 2–3 hops away ({', '.join(hop2[:4])})."
+        structural_facts.append(
+            f"Hop 2+ transitive dependents ({len(hop2)}): {', '.join(f'`{p}`' for p in hop2[:4])}."
         )
     if endpoints:
-        ep_list = ", ".join(f"{e['method']} {e['route']}" for e in endpoints[:4])
-        warnings.append(f"Exposed API impact: {len(endpoints)} endpoint(s) sit in the blast zone ({ep_list}).")
+        ep_list = ", ".join(f"`{e['method']} {e['route']}`" for e in endpoints[:4])
+        structural_facts.append(f"Exposed API endpoints ({len(endpoints)}): {ep_list}.")
     for d in decisions:
-        warnings.append(f"Governing constraint {d['id']} ({d['title']}): {d['summary']}")
+        structural_facts.append(f"Governing ADR `{d['id']}` ({d['title']}): {d['summary']}")
     for b in bugs:
-        warnings.append(f"Past regression {b['id']} [{b['severity']}]: {b['title']} — {b['root_cause']}")
+        structural_facts.append(f"Past regression `{b['id']}` [{b['severity']}]: {b['title']}")
 
-    if not warnings:
-        warnings.append("Low-coupling leaf module: no upstream dependents or active ADRs in the Relate graph.")
+    if not structural_facts:
+        structural_facts.append("Leaf module: no upstream importers, ADRs, or bugs linked in Relate.")
 
     checklist = [
+        "Supply a Gemini 4 Hydrogen API key (`GEMINI_API_KEY`) to semantically evaluate your proposed edit against these ADRs & callers.",
         f"Verify direct callers of `{target['path']}` before merging.",
-        *[f"Re-check ADR `{d['id']}` constraints remain intact." for d in decisions[:3]],
-        *[f"Add regression test covering `{b['id']}` ({b['title']})." for b in bugs[:2]],
-        "Run `pytest` and re-index `data/codepulse.rl` after structural changes.",
+        *[f"Review ADR `{d['id']}` constraints manually." for d in decisions[:2]],
     ]
 
     summary = (
-        f"Modifying `{target['path']}` carries a **{blast['risk_level']} ({blast['risk_score']}/100)** "
-        f"blast radius across {len(impacted)} dependent file(s), {len(endpoints)} API endpoint(s), "
-        f"{len(decisions)} governing ADR(s), and {len(bugs)} historical bug(s)."
+        f"**Gemini 4 Hydrogen API key required** to semantically analyze your proposed edit. "
+        f"Without an API key, Relate still mapped the exact structural blast radius offline: "
+        f"**{len(impacted)} dependent file(s)**, **{len(endpoints)} endpoint(s)**, "
+        f"**{len(decisions)} ADR(s)**, and **{len(bugs)} bug(s)**."
     )
-    if change_description.strip():
-        summary += f" Proposed change: \"{change_description.strip()}\"."
 
     return {
-        "mode": "relate-graph-offline",
+        "mode": "api-key-required",
+        "requires_api_key": True,
         "model": None,
         "risk_level": blast["risk_level"],
         "risk_score": blast["risk_score"],
         "executive_summary": summary,
-        "key_warnings": warnings,
+        "key_warnings": structural_facts,
         "recommended_checklist": checklist,
-        "note": "Computed 100% offline from Relate graph topology. Supply a Gemini API key to enable AI-synthesized diff & ADR conflict analysis.",
+        "note": "No LLM was called. Showing pure structural facts from Relate (.rl); add a Gemini 4 Hydrogen API key for AI semantic change review.",
     }
 
 
@@ -85,7 +84,7 @@ def generate_risk_report(
     """Generate a Pre-Flight Risk Report from Relate blast-radius context."""
     resolved_key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
     if not resolved_key:
-        return _deterministic_report(blast, change_description)
+        return _structural_only_notice(blast)
 
     requested = (model_name or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)).strip()
     model = requested if requested in ALLOWED_GEMINI_MODELS else DEFAULT_GEMINI_MODEL
@@ -136,6 +135,7 @@ def generate_risk_report(
         parsed = json.loads(response.text or "{}")
         return {
             "mode": "gemini-api",
+            "requires_api_key": False,
             "model": model,
             "risk_level": blast["risk_level"],
             "risk_score": blast["risk_score"],
@@ -145,6 +145,6 @@ def generate_risk_report(
             "note": f"Synthesized by {model} grounded strictly in Relate graph context.",
         }
     except Exception as exc:
-        fallback = _deterministic_report(blast, change_description)
-        fallback["note"] = f"Gemini call failed ({type(exc).__name__}); returned offline Relate graph report."
+        fallback = _structural_only_notice(blast)
+        fallback["note"] = f"Gemini call failed ({type(exc).__name__}); showing pure Relate structural facts."
         return fallback
