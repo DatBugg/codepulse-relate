@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codepulse"
+version = "0.1.0"
+description = "Single-file Relate graph memory, blast-radius analyzer, and MCP server for AI coding agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "relate-db>=1.6.0",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.9.0",
+    "mcp>=1.0.0",
+    "google-genai>=1.0.0",
+]
+
+[project.scripts]
+codepulse = "codepulse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+codepulse = ["static/*.html"]
