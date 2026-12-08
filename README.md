@@ -2,7 +2,14 @@
 
 **CodePulse** gives AI coding agents (and the engineers who review their PRs) persistent architectural memory inside a single portable **Relate** (`.rl`) graph file. Instead of blindly editing files and breaking downstream APIs or violating past Architectural Decision Records (ADRs), agents query **CodePulse** via **MCP**, **CLI**, or the **Interactive Graph Explorer** to trace 1–3 hop blast radius, surface governing ADRs and historical bugs via **hybrid vector + Cypher search**, and commit new decisions transactionally.
 
-> Built for the **Relate by Neo4j Hackathon ("Context, connected")**. CodePulse **self-indexes its own repository** into `data/codepulse.rl` so judges can clone, run one command, and immediately explore real connected code context — **100% offline with zero external servers or API keys required**.
+> Built for the **Relate by Neo4j Hackathon ("Context, connected")**. CodePulse **self-indexes its own repository** into `data/codepulse.rl` (and can switch in 1 click to the bundled **Fintech Payments** sample or clone & index **any public GitHub repository**) so judges can run one command and immediately explore real connected code context — **100% offline with zero external servers or API keys required**.
+
+![CodePulse Studio UI — Relate Single-File Blast-Radius Explorer](docs/assets/codepulse-studio-ui.png)
+
+### Visual Comparison: Blind Grep Agent vs. CodePulse (Relate `.rl`)
+Click **`⚡ Parallel Race`** or **`▶ Guided Demo`** in the header to watch both agents tackle the exact same refactor live, top vs. bottom — comparing token cost, latency (`ms` vs `s`), and reasoning depth (ADRs, past bugs, and Hop 2+ callers):
+
+![CodePulse Parallel Race — Blind Agent vs Relate Graph Traversal](docs/assets/codepulse-parallel-race.png)
 
 ---
 
@@ -68,10 +75,14 @@ pip install -e .
 codepulse serve
 ```
 Open **http://127.0.0.1:8088** in your browser.
-- Click **`src/codepulse/graph_store.py`** (selected by default) to see its **3-hop Blast Radius**, impacted FastAPI endpoints, governing ADRs (`ADR-001`–`ADR-003`), and past bugs (`BUG-001`, `BUG-002`).
-- Try **Hybrid Vector + Graph Search** (top-left, e.g. `"lock conflict"`, `"vector"`, `"MCP"`) powered by Relate's native `vector.similarity.cosine()`.
-- Switch to **`+ Memory`** to commit a new Decision or Bug directly into `data/codepulse.rl` and watch the graph update live.
-- Switch to **`Cypher 25`** to run read-only Cypher queries directly against `data/codepulse.rl`.
+- Click **`▶ Guided Demo`** or **`⚡ Parallel Race`** in the top bar for a live Top/Bottom visual comparison of a **Blind Grep Agent** vs. **CodePulse + Relate (`.rl`)**.
+- Switch codebases anytime from the left **Active Codebase** dropdown: **`CodePulse (Self-Indexed)`**, **`Fintech Payments Demo`**, or **`+ Index GitHub URL / Path...`** (e.g. `https://github.com/psf/requests`).
+- Try **Hybrid Vector + Graph Search (`⌘K`)** (e.g. `"lock conflict"`, `"vector"`, `"MCP"`) powered by Relate's native `vector.similarity.cosine()`.
+- Use **`2. Check Change`** to generate a Pre-Flight Risk Report (with **Gemini 4 Hydrogen** when `GEMINI_API_KEY` is provided, or pure Relate structural facts offline) and click **`Copy GitHub PR Risk Comment (Markdown)`**.
+- Use **`3. Rules & Cypher`** to commit new ADRs/Bugs into `data/codepulse.rl` in an ACID transaction or run read-only Cypher 25 queries live.
+
+### CI / Pull Request Integration
+A ready-to-use GitHub Actions workflow is included at [`.github/workflows/codepulse-pr.yml`](.github/workflows/codepulse-pr.yml) to run Relate blast-radius checks automatically on every PR.
 
 ### 3. CLI Commands (no browser required)
 ```bash
