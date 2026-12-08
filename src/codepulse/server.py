@@ -68,7 +68,10 @@ def create_app(
         index_html = _STATIC_DIR / "index.html"
         if not index_html.exists():
             return HTMLResponse("<h1>CodePulse UI not found</h1>", status_code=404)
-        return HTMLResponse(index_html.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            index_html.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store, no-cache, must-revalidate"},
+        )
 
     @app.get("/api/stats")
     def api_stats() -> dict[str, Any]:

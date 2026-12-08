@@ -640,11 +640,6 @@
     </div>
 
     <div class="header-right">
-      <select id="project-select" class="btn" style="padding:5px 9px;font-weight:600;max-width:170px;" title="Switch indexed codebase">
-        <option value="self">Repo: CodePulse (Self)</option>
-        <option value="fintech">Repo: Fintech Payments</option>
-        <option value="custom">+ GitHub URL / Path...</option>
-      </select>
       <button class="btn" id="btn-split-race" style="border-color:rgba(37,99,235,0.35);color:var(--accent);">⚡ Parallel Race</button>
       <button class="btn demo-play" id="btn-guided-demo">
         <span id="demo-play-icon">▶</span>
@@ -654,17 +649,24 @@
         <span class="live-dot"></span>
         <span>loading...</span>
       </div>
-      <button class="btn" id="btn-theme" title="Toggle Light / Dark theme" style="padding:6px 10px;">🌙</button>
-      <button class="btn" id="btn-reindex">Re-index</button>
+      <button class="btn" id="btn-theme" title="Toggle Light / Dark theme" style="padding:6px 9px;">🌙</button>
+      <button class="btn" id="btn-reindex" style="padding:6px 10px;">Re-index</button>
     </div>
   </header>
 
   <main>
-    <!-- LEFT: Repository Files -->
+    <!-- LEFT: Active Repository Switcher + Files -->
     <aside class="left">
-      <div class="rail-header">
-        <span class="rail-title">Repository Files</span>
-        <span class="kbd" id="file-count">0 files</span>
+      <div style="padding:11px 12px;border-bottom:1px solid var(--border);background:var(--surface-subtle);display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="rail-title">Active Codebase</span>
+          <span class="kbd" id="file-count">0 files</span>
+        </div>
+        <select id="project-select" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;font-family:var(--sans);cursor:pointer;">
+          <option value="self">📦 CodePulse (Self-Indexed)</option>
+          <option value="fintech">💳 Fintech Payments Demo</option>
+          <option value="custom">🌐 + Index GitHub URL / Path...</option>
+        </select>
       </div>
       <div class="file-list" id="file-list"></div>
     </aside>
