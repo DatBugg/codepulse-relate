@@ -494,6 +494,44 @@
     }
     .muted { color: var(--text-muted); font-size: 12px; }
 
+    /* Collapsible clean drawers in right panel */
+    details.drawer {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    details.drawer summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      user-select: none;
+    }
+    details.drawer summary::-webkit-details-marker { display: none; }
+    details.drawer[open] summary { margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+    .tab-intro {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+    .prompt-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .prompt-chip {
+      font-size: 11px; font-weight: 500;
+      padding: 4px 8px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.12s;
+    }
+    .prompt-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
     /* Guided Demo Tour Spotlight & Narration Card */
     .tour-highlight {
       position: relative !important;
@@ -790,164 +828,180 @@
       </div>
     </section>
 
-    <!-- RIGHT: ROI + Impact + Pre-Flight AI + Memory + Cypher -->
+    <!-- RIGHT: Clean Action-Oriented Inspector (3 Simple Tabs) -->
     <aside class="right">
       <div class="tabs">
-        <div class="tab active" data-tab="blast">Impact &amp; ROI</div>
-        <div class="tab" data-tab="ai">Pre-Flight AI</div>
-        <div class="tab" data-tab="write">+ Memory</div>
-        <div class="tab" data-tab="cypher">Cypher 25</div>
+        <div class="tab active" data-tab="blast">1. Overview</div>
+        <div class="tab" data-tab="ai">2. Check Change</div>
+        <div class="tab" data-tab="write">3. Rules &amp; Cypher</div>
       </div>
 
-      <!-- TAB 1: Impact & ROI -->
+      <!-- TAB 1: Overview (Simple, Scannable, Zero Clutter) -->
       <div class="tab-pane active" id="pane-blast">
-        <!-- With vs Without CodePulse Live ROI Benchmark -->
-        <div class="roi-card" id="roi-card">
-          <div class="roi-head">
-            <span>With vs. Without CodePulse</span>
-            <span class="roi-savings-badge" id="roi-savings-pct">-97% tokens</span>
-          </div>
-          <div class="roi-grid">
-            <div class="roi-col good">
-              <div class="roi-col-title" style="color:var(--emerald)">⚡ With Relate (.rl)</div>
-              <div class="roi-metric"><span>Context</span><strong id="roi-with-tokens">—</strong></div>
-              <div class="roi-metric"><span>Query time</span><strong id="roi-with-time" style="color:var(--emerald)">—</strong></div>
-              <div class="roi-metric"><span>100 edits</span><strong id="roi-with-cost">—</strong></div>
-              <div class="roi-metric"><span>ADRs/Bugs</span><strong style="color:var(--emerald)">100% OK</strong></div>
-            </div>
-            <div class="roi-col bad">
-              <div class="roi-col-title" style="color:var(--rose)">🙈 Blind Agent</div>
-              <div class="roi-metric"><span>Context</span><strong id="roi-without-tokens">—</strong></div>
-              <div class="roi-metric"><span>Grep/LLM</span><strong id="roi-without-time" style="color:var(--rose)">—</strong></div>
-              <div class="roi-metric"><span>100 edits</span><strong id="roi-without-cost">—</strong></div>
-              <div class="roi-metric"><span>Missed</span><strong id="roi-missed" style="color:var(--rose)">—</strong></div>
-            </div>
-          </div>
-        </div>
-
         <div class="hero-card">
           <div class="hero-top">
             <div>
+              <div style="font-size:10.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;" id="briefing-role">Selected Module</div>
               <div class="hero-path" id="target-path">Select a file</div>
-              <div class="hero-sub" id="target-summary">Pick any module to inspect its Relate blast radius.</div>
             </div>
             <div class="score-pill score-LOW" id="risk-badge">
               <div style="font-size:18px;font-weight:800;line-height:1" id="risk-score">—</div>
               <div style="font-size:9px;margin-top:3px;letter-spacing:0.06em" id="risk-level">READY</div>
             </div>
           </div>
+          <p id="briefing-breaks" style="font-size:12px;line-height:1.5;color:var(--text);"></p>
+          <div id="briefing-symbols" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
           <div class="kpi-grid">
             <div class="kpi"><div class="kpi-val" id="kpi-deps">0</div><div class="kpi-lbl">Dependents</div></div>
             <div class="kpi"><div class="kpi-val" id="kpi-eps">0</div><div class="kpi-lbl">Endpoints</div></div>
             <div class="kpi"><div class="kpi-val" style="color:var(--emerald)" id="kpi-adrs">0</div><div class="kpi-lbl">ADRs</div></div>
             <div class="kpi"><div class="kpi-val" style="color:var(--rose)" id="kpi-bugs">0</div><div class="kpi-lbl">Bugs</div></div>
           </div>
+          <button class="btn primary" id="btn-goto-check" style="width:100%;height:34px;">🔍 Test a Planned Change on This File →</button>
         </div>
 
-        <div class="section-card" id="briefing-card" style="background:var(--accent-soft);border-color:rgba(37,99,235,0.22);">
-          <h3 style="color:var(--accent);">Architectural Explanation <span id="briefing-role" style="font-family:var(--mono);font-size:10px;text-transform:none;"></span></h3>
-          <p id="briefing-breaks" style="font-size:12px;line-height:1.5;color:var(--text);"></p>
-          <p id="briefing-guardrail" style="font-size:11.5px;line-height:1.45;color:var(--text-secondary);"></p>
-          <div id="briefing-symbols" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;"></div>
+        <!-- Compact With vs Without CodePulse ROI Strip -->
+        <div class="roi-card" id="roi-card">
+          <div class="roi-head">
+            <span>Why Relate? (vs. Blind Agent)</span>
+            <span class="roi-savings-badge" id="roi-savings-pct">-97% tokens</span>
+          </div>
+          <div class="roi-grid">
+            <div class="roi-col good">
+              <div class="roi-col-title" style="color:var(--emerald)">⚡ With Relate</div>
+              <div class="roi-metric"><span>Context</span><strong id="roi-with-tokens">—</strong></div>
+              <div class="roi-metric"><span>Speed</span><strong id="roi-with-time" style="color:var(--emerald)">—</strong></div>
+              <div class="roi-metric"><span>100 edits</span><strong id="roi-with-cost">—</strong></div>
+              <div class="roi-metric"><span>ADRs/Bugs</span><strong style="color:var(--emerald)">100% OK</strong></div>
+            </div>
+            <div class="roi-col bad">
+              <div class="roi-col-title" style="color:var(--rose)">🙈 Blind Agent</div>
+              <div class="roi-metric"><span>Context</span><strong id="roi-without-tokens">—</strong></div>
+              <div class="roi-metric"><span>Speed</span><strong id="roi-without-time" style="color:var(--rose)">—</strong></div>
+              <div class="roi-metric"><span>100 edits</span><strong id="roi-without-cost">—</strong></div>
+              <div class="roi-metric"><span>Missed</span><strong id="roi-missed" style="color:var(--rose)">—</strong></div>
+            </div>
+          </div>
         </div>
 
-        <div class="section-card">
-          <h3>Impacted Dependents <span id="cnt-impacted" class="muted">0</span></h3>
+        <!-- Clean Collapsible Drawers for Details -->
+        <details class="drawer" open>
+          <summary><span>Impacted Files</span><span class="kbd" id="cnt-impacted">0</span></summary>
           <div id="list-impacted" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
+        </details>
 
-        <div class="section-card">
-          <h3>Governing Decisions (ADRs) <span id="cnt-adrs" class="muted">0</span></h3>
+        <details class="drawer">
+          <summary><span>Architectural Rules (ADRs)</span><span class="kbd" id="cnt-adrs">0</span></summary>
           <div id="list-adrs" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
+        </details>
 
-        <div class="section-card">
-          <h3>Historical Bugs in Zone <span id="cnt-bugs" class="muted">0</span></h3>
+        <details class="drawer">
+          <summary><span>Past Bugs in This Zone</span><span class="kbd" id="cnt-bugs">0</span></summary>
           <div id="list-bugs" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
+        </details>
 
-        <div class="section-card">
-          <h3>Vector-Similar Memory <span style="color:var(--emerald);font-family:var(--mono);font-size:10px;">cosine 64d</span></h3>
+        <details class="drawer">
+          <summary><span>Vector-Similar Memory (64d cosine)</span><span class="kbd" style="color:var(--emerald)">Relate</span></summary>
           <div id="list-semantic" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
+        </details>
       </div>
 
-      <!-- TAB 2: Pre-Flight AI -->
+      <!-- TAB 2: Check a Planned Change (Pre-Flight Safety Check) -->
       <div class="tab-pane" id="pane-ai">
-        <div class="field">
-          <label>Describe proposed change (optional)</label>
-          <textarea id="change-desc" rows="3" placeholder="e.g. Refactor Relate connection lock or change VECTOR_DIM to 128..."></textarea>
+        <div class="tab-intro">
+          <strong>What is this for?</strong> Describe an edit you plan to make. CodePulse checks the Relate graph for breaking callers, ADRs &amp; past bugs and generates a ready-to-paste PR safety report.
         </div>
-        <div class="field">
-          <label>Gemini API Key <span class="muted">(uses <code class="inline">gemini-4-hydrogen</code> · offline if blank)</span></label>
-          <input type="password" id="gemini-key" placeholder="AIza... (never stored on disk)" />
-        </div>
-        <button class="btn primary" id="btn-risk-report" style="width:100%;height:38px;">Generate Pre-Flight Risk Report</button>
 
-        <div id="ai-report-output" style="display:none;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label>Quick Examples (1 click)</label>
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-example="Rename a public function or change its return signature">Rename function</button>
+            <button type="button" class="prompt-chip" data-example="Change VECTOR_DIM from 64 to 128 or alter storage schema">Change schema</button>
+            <button type="button" class="prompt-chip" data-example="Refactor connection locking / error handling">Refactor locking</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>What do you plan to change?</label>
+          <textarea id="change-desc" rows="3" placeholder="Click an example above or describe your edit..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Gemini API Key <span class="muted">(optional · uses <code class="inline">gemini-4-hydrogen</code>)</span></label>
+          <input type="password" id="gemini-key" placeholder="Leave blank to run 100% offline with Relate" />
+        </div>
+
+        <button class="btn primary" id="btn-risk-report" style="width:100%;height:38px;">⚡ Run Pre-Flight Safety Check</button>
+
+        <div id="ai-report-output" style="display:none;flex-direction:column;gap:11px;">
           <div class="section-card">
-            <h3>Executive Summary <span id="ai-mode-badge" style="color:var(--accent);font-family:var(--mono);font-size:10px;"></span></h3>
+            <h3>Safety Verdict <span id="ai-mode-badge" style="color:var(--accent);font-family:var(--mono);font-size:10px;"></span></h3>
             <p id="ai-summary" style="line-height:1.55;color:var(--text);"></p>
             <p id="ai-note" class="muted" style="font-size:11px;margin-top:4px;"></p>
           </div>
           <div class="section-card">
-            <h3>Key Architectural Warnings</h3>
+            <h3>What Could Break</h3>
             <ul class="report-list" id="ai-warnings"></ul>
           </div>
           <div class="section-card">
-            <h3>Pre-Merge Verification Checklist</h3>
+            <h3>Pre-Merge Checklist</h3>
             <ul class="report-list" id="ai-checklist"></ul>
           </div>
           <button class="btn" id="btn-copy-pr" style="width:100%;height:34px;">📋 Copy GitHub PR Risk Comment (Markdown)</button>
         </div>
       </div>
 
-      <!-- TAB 3: Transactional Memory Write -->
+      <!-- TAB 3: Save Team Rules / Bugs + Cypher 25 Inspector -->
       <div class="tab-pane" id="pane-write">
-        <p class="muted" style="line-height:1.5;">
-          Persist a new architectural decision or bug directly into <code class="inline">data/codepulse.rl</code> inside an ACID Relate transaction.
-        </p>
-        <div class="field">
-          <label>Memory Type</label>
-          <select id="mem-type">
-            <option value="decision">Architectural Decision (ADR)</option>
-            <option value="bug">Bug / Regression</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Title</label>
-          <input type="text" id="mem-title" placeholder="e.g. Keep .rl bundle under 10MB for git portability" />
-        </div>
-        <div class="field">
-          <label>Summary / Root Cause</label>
-          <textarea id="mem-summary" rows="3" placeholder="Explain the architectural constraint or failure mode..."></textarea>
-        </div>
-        <div class="field">
-          <label>Target File</label>
-          <select id="mem-file"></select>
-        </div>
-        <button class="btn primary" id="btn-save-mem" style="width:100%;height:38px;">Commit Transaction to Relate (.rl)</button>
-        <div class="toast" id="write-status"></div>
-      </div>
-
-      <!-- TAB 4: Cypher 25 -->
-      <div class="tab-pane" id="pane-cypher">
-        <div class="section-card">
-          <h3>Last Executed Blast-Radius Query</h3>
-          <div class="code-panel" id="last-cypher">Select a file to inspect its Cypher 25 query.</div>
+        <div class="tab-intro">
+          <strong>What is this for?</strong> Save a permanent rule (ADR) or bug warning into <code class="inline">data/codepulse.rl</code> so future AI agents &amp; teammates see it automatically — or run Cypher 25 directly.
         </div>
 
-        <div class="field">
-          <label>Read-Only Cypher 25 Playground</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (f:File)<-[:IMPORTS]-(c:File) RETURN f.path AS file, count(c) AS dependents ORDER BY dependents DESC">Top Impacted</button>
-            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (d:Decision)-[:GOVERNS]->(f:File) RETURN d.id AS adr, d.title AS title, collect(f.name) AS files">All ADRs</button>
-            <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (b:Bug)-[:AFFECTS]->(f:File) RETURN b.id AS bug, b.severity AS severity, b.title AS title, f.name AS file">All Bugs</button>
+        <details class="drawer" open>
+          <summary><span>+ Save Rule (ADR) or Bug to Relate</span><span class="kbd" style="color:var(--emerald)">ACID</span></summary>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="field">
+              <label>Type</label>
+              <select id="mem-type">
+                <option value="decision">Architectural Rule (ADR)</option>
+                <option value="bug">Bug / Regression Warning</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Title</label>
+              <input type="text" id="mem-title" placeholder="e.g. Never remove idempotency key on retries" />
+            </div>
+            <div class="field">
+              <label>Why it matters / Root cause</label>
+              <textarea id="mem-summary" rows="2" placeholder="Explain the constraint or past failure..."></textarea>
+            </div>
+            <div class="field">
+              <label>Attach to File</label>
+              <select id="mem-file"></select>
+            </div>
+            <button class="btn primary" id="btn-save-mem" style="width:100%;height:36px;">Commit Rule into Relate (.rl)</button>
+            <div class="toast" id="write-status"></div>
           </div>
-          <textarea id="cypher-input" rows="4" style="font-family:var(--mono);font-size:11.5px;">MATCH (n) RETURN labels(n)[0] AS label, count(n) AS total ORDER BY total DESC</textarea>
-        </div>
-        <button class="btn primary" id="btn-run-cypher" style="width:100%;height:38px;">Run Read-Only Cypher</button>
-        <div class="code-panel" id="cypher-output">Results appear here...</div>
+        </details>
+
+        <details class="drawer" id="cypher-drawer">
+          <summary><span>Inspect &amp; Run Cypher 25 Queries</span><span class="kbd">Read-Only</span></summary>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="field">
+              <label>1-Click Presets</label>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (f:File)<-[:IMPORTS]-(c:File) RETURN f.path AS file, count(c) AS dependents ORDER BY dependents DESC">Top Impacted</button>
+                <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (d:Decision)-[:GOVERNS]->(f:File) RETURN d.id AS adr, d.title AS title, collect(f.name) AS files">All ADRs</button>
+                <button class="btn" style="padding:4px 8px;font-size:11px;" data-cypher="MATCH (b:Bug)-[:AFFECTS]->(f:File) RETURN b.id AS bug, b.severity AS severity, b.title AS title, f.name AS file">All Bugs</button>
+              </div>
+              <textarea id="cypher-input" rows="3" style="font-family:var(--mono);font-size:11px;">MATCH (n) RETURN labels(n)[0] AS label, count(n) AS total ORDER BY total DESC</textarea>
+            </div>
+            <button class="btn primary" id="btn-run-cypher" style="width:100%;height:34px;">Run Read-Only Cypher</button>
+            <div class="code-panel" id="cypher-output">Results appear here...</div>
+            <div class="muted" style="font-size:10.5px;">Last Blast-Radius Cypher:</div>
+            <div class="code-panel" id="last-cypher" style="max-height:110px;">Select a file to inspect its Cypher 25 query.</div>
+          </div>
+        </details>
       </div>
     </aside>
   </main>
@@ -1161,7 +1215,6 @@
       }
 
       $("target-path").textContent = b.target.path;
-      $("target-summary").innerHTML = formatInline(b.target.summary || "");
       $("risk-score").textContent = b.risk_score;
       $("risk-level").textContent = b.risk_level;
       $("risk-badge").className = `score-pill score-${b.risk_level}`;
@@ -1175,7 +1228,6 @@
       if (b.briefing) {
         $("briefing-role").textContent = b.briefing.role;
         $("briefing-breaks").innerHTML = formatInline(b.briefing.what_breaks);
-        $("briefing-guardrail").innerHTML = formatInline(b.briefing.guardrail_note);
         $("briefing-symbols").innerHTML = (b.briefing.key_symbols || []).length
           ? `<span class="muted" style="font-size:10.5px;margin-right:2px;">Defines:</span>` +
             b.briefing.key_symbols.map((s) => `<code class="inline">${esc(s)}</code>`).join("")
@@ -1523,6 +1575,15 @@
     });
     window.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("search-input").focus(); }
+    });
+
+    // Quick CTA & 1-click Example Change Chips
+    $("btn-goto-check").onclick = () => switchTab("ai");
+    document.querySelectorAll(".prompt-chip").forEach((c) => {
+      c.onclick = () => {
+        $("change-desc").value = c.dataset.example;
+        $("change-desc").focus();
+      };
     });
 
     // Tabs
@@ -2027,7 +2088,9 @@
         action: "⚡ Running Cypher 25 query directly on data/codepulse.rl...",
         duration: 6500,
         run: async () => {
-          switchTab("cypher");
+          switchTab("write");
+          const dr = $("cypher-drawer");
+          if (dr) dr.open = true;
           const preset = document.querySelector('[data-cypher*="dependents"]');
           if (preset) { highlight(preset); preset.click(); }
         },
