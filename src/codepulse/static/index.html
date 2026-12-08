@@ -611,6 +611,35 @@
       to { stroke-dashoffset: 0; }
     }
     .scan-wire { stroke-dasharray: 7 7; animation: scanDash 0.65s linear infinite; }
+
+    /* Custom Studio Modal for Indexing Any GitHub Repo / Local Path */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 140;
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(490px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .quick-repos { display: flex; gap: 6px; flex-wrap: wrap; }
+    .repo-chip {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      padding: 5px 10px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--border-strong);
+      color: var(--accent); cursor: pointer; transition: all 0.14s;
+    }
+    .repo-chip:hover { background: var(--accent-soft); border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -910,6 +939,40 @@
       </div>
     </aside>
   </main>
+
+  <!-- Custom Studio Modal: Index Any GitHub Repo or Local Path -->
+  <div class="modal-backdrop" id="index-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">🌐 Index Any GitHub Repo or Folder</div>
+          <div class="muted" style="font-size:12px;margin-top:2px;">Clones &amp; indexes Python AST, API routes, and ADRs into <code class="inline">data/codepulse.rl</code>.</div>
+        </div>
+        <button class="btn ghost" id="btn-index-modal-close" style="padding:4px 8px;">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Public GitHub URL or Local Folder Path</label>
+        <input id="index-url-input" type="text" placeholder="https://github.com/psf/requests" />
+      </div>
+
+      <div class="field">
+        <label>Quick-Try Public Repos</label>
+        <div class="quick-repos">
+          <button type="button" class="repo-chip" data-repo="https://github.com/psf/requests">psf/requests</button>
+          <button type="button" class="repo-chip" data-repo="https://github.com/pallets/click">pallets/click</button>
+          <button type="button" class="repo-chip" data-repo="https://github.com/encode/httpx">encode/httpx</button>
+        </div>
+      </div>
+
+      <div class="toast" id="index-modal-status"></div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="btn-index-cancel">Cancel</button>
+        <button class="btn primary" id="btn-index-submit">⚡ Clone &amp; Index into Relate</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Guided Demo Floating Narration Card -->
   <div class="tour-popover" id="tour-popover" role="dialog" aria-label="Guided Demo">
@@ -1565,23 +1628,89 @@
       }
     };
 
-    // Project Switcher (Self / Fintech Demo / Any GitHub URL or Local Path)
-    $("project-select").onchange = async (e) => {
-      let src = e.target.value;
-      if (src === "custom") {
-        const entered = prompt("Paste a public GitHub repo URL (https://github.com/owner/repo) or a local folder path:");
-        if (!entered || !entered.trim()) { e.target.value = "self"; return; }
-        src = entered.trim();
+    // Project Switcher + Custom Studio Modal (No ugly browser prompt()!)
+    let _lastProjectChoice = "self";
+
+    function openIndexModal() {
+      $("index-modal").classList.add("open");
+      $("index-modal-status").className = "toast";
+      $("index-modal-status").textContent = "";
+      setTimeout(() => $("index-url-input").focus(), 40);
+    }
+    function closeIndexModal(revertSelect = true) {
+      $("index-modal").classList.remove("open");
+      if (revertSelect) $("project-select").value = _lastProjectChoice;
+    }
+
+    document.querySelectorAll(".repo-chip").forEach((chip) => {
+      chip.onclick = () => {
+        $("index-url-input").value = chip.dataset.repo;
+        $("index-url-input").focus();
+      };
+    });
+    $("btn-index-modal-close").onclick = () => closeIndexModal(true);
+    $("btn-index-cancel").onclick = () => closeIndexModal(true);
+    $("index-modal").addEventListener("click", (e) => {
+      if (e.target === $("index-modal")) closeIndexModal(true);
+    });
+
+    async function runIndexTarget(src, fromModal = false) {
+      const st = $("index-modal-status");
+      const btn = $("btn-index-submit");
+      if (fromModal) {
+        btn.disabled = true;
+        btn.textContent = "Cloning & indexing into .rl...";
+        st.className = "toast ok";
+        st.textContent = `⏳ Cloning & parsing AST for ${src}...`;
       }
-      triggerThinking(`Indexing ${src} into data/codepulse.rl...`, 2200);
+      triggerThinking(`Indexing ${src} into data/codepulse.rl...`, 2500);
       try {
-        await api("/api/index-target", { method: "POST", body: JSON.stringify({ source: src }) });
+        const res = await api("/api/index-target", { method: "POST", body: JSON.stringify({ source: src }) });
+        if (fromModal) {
+          st.className = "toast ok";
+          st.textContent = `✓ Indexed ${res.files_indexed} files & ${res.import_edges} import edges into Relate!`;
+          setTimeout(() => closeIndexModal(false), 650);
+        }
         STATE.selectedFile = null;
+        if (src === "self" || src === "fintech") _lastProjectChoice = src;
         await loadAll();
       } catch (err) {
-        alert("Index failed: " + err.message);
-        e.target.value = "self";
+        if (fromModal) {
+          st.className = "toast err";
+          st.textContent = `Error: ${err.message}`;
+        } else {
+          alert("Index failed: " + err.message);
+          $("project-select").value = _lastProjectChoice;
+        }
+      } finally {
+        if (fromModal) {
+          btn.disabled = false;
+          btn.textContent = "⚡ Clone & Index into Relate";
+        }
       }
+    }
+
+    $("btn-index-submit").onclick = () => {
+      const val = $("index-url-input").value.trim();
+      if (!val) {
+        $("index-modal-status").className = "toast err";
+        $("index-modal-status").textContent = "Please enter a GitHub URL or local folder path.";
+        return;
+      }
+      runIndexTarget(val, true);
+    };
+    $("index-url-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btn-index-submit").click();
+      if (e.key === "Escape") closeIndexModal(true);
+    });
+
+    $("project-select").onchange = async (e) => {
+      const src = e.target.value;
+      if (src === "custom") {
+        openIndexModal();
+        return;
+      }
+      await runIndexTarget(src, false);
     };
 
     // Re-index

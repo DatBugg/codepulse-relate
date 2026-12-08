@@ -54,13 +54,27 @@ def _extract_python_info(
     symbols: list[dict[str, Any]] = []
     endpoints: list[dict[str, Any]] = []
     calls: list[tuple[str, str]] = []
+    pkg_parts = list(Path(rel_path).parent.parts)
+    if pkg_parts and pkg_parts[0] == "src":
+        pkg_parts = pkg_parts[1:]
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 imports.add(alias.name)
         elif isinstance(node, ast.ImportFrom):
-            if node.module:
+            if node.level and node.level > 0:
+                up = node.level - 1
+                base_parts = pkg_parts[: len(pkg_parts) - up] if up <= len(pkg_parts) else []
+                if node.module:
+                    full_mod = ".".join(base_parts + node.module.split("."))
+                    imports.add(full_mod)
+                    for alias in node.names:
+                        imports.add(f"{full_mod}.{alias.name}")
+                else:
+                    for alias in node.names:
+                        imports.add(".".join(base_parts + [alias.name]))
+            elif node.module:
                 imports.add(node.module)
                 for alias in node.names:
                     imports.add(f"{node.module}.{alias.name}")
