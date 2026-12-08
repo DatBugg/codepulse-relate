@@ -487,10 +487,10 @@
     }
     .hero-path {
       font-family: var(--mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text);
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .hero-sub {
       font-size: 12px;
@@ -776,7 +776,7 @@
           <textarea id="change-desc" rows="3" placeholder="e.g. Refactor Relate connection lock or change VECTOR_DIM to 128..."></textarea>
         </div>
         <div class="field">
-          <label>Gemini API Key <span class="muted">(optional — offline Relate mode if blank)</span></label>
+          <label>Gemini API Key <span class="muted">(uses <code class="inline">gemini-4-hydrogen</code> · offline if blank)</span></label>
           <input type="password" id="gemini-key" placeholder="AIza... (never stored on disk)" />
         </div>
         <button class="btn primary" id="btn-risk-report" style="width:100%;height:36px;">Generate Pre-Flight Risk Report</button>
@@ -1119,9 +1119,9 @@
       }
 
       // Auto-fit scale cleanly inside viewport
-      const padX = 70, padY = 120;
+      const padX = 48, padY = 110;
       const fitScale = Math.min(1, (W - padX * 2) / Math.max(totalW, 1), (H - padY * 2) / Math.max(totalH + 60, 1));
-      STATE.scale = Math.max(0.55, Math.min(1.05, fitScale));
+      STATE.scale = Math.max(0.32, Math.min(1.05, fitScale));
       STATE.panX = W / 2;
       STATE.panY = H / 2 + 8;
 

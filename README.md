@@ -113,7 +113,7 @@ pytest -v
 - **No API key is committed or required.** All graph traversals, hybrid vector similarity queries, MCP tools, and offline Pre-Flight Risk Reports run 100% locally on Relate.
 - To enable AI-synthesized Pre-Flight Risk Reports:
   - **Provider:** Google Gemini API (`google-genai` SDK)
-  - **Default model:** `gemini-2.5-flash`
+  - **Default model:** `gemini-4-hydrogen` (Gemini 4 Hydrogen; also supports `gemini-4-neon` / `gemini-4-carbon`)
   - **Where to enter your key:** Either paste it into the **Pre-Flight AI** tab in the UI (never saved to disk) or set `GEMINI_API_KEY=...` in your environment (see `.env.example`).
 
 ---

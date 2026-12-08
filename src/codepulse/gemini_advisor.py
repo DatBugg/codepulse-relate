@@ -72,6 +72,10 @@ def _deterministic_report(blast: dict[str, Any], change_description: str) -> dic
     }
 
 
+ALLOWED_GEMINI_MODELS = ("gemini-4-hydrogen", "gemini-4-neon", "gemini-4-carbon")
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+
+
 def generate_risk_report(
     blast: dict[str, Any],
     change_description: str = "",
@@ -83,7 +87,8 @@ def generate_risk_report(
     if not resolved_key:
         return _deterministic_report(blast, change_description)
 
-    model = (model_name or os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")).strip()
+    requested = (model_name or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)).strip()
+    model = requested if requested in ALLOWED_GEMINI_MODELS else DEFAULT_GEMINI_MODEL
 
     compact_context = {
         "target_file": blast["target"],
